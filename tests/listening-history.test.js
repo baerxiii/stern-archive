@@ -7,7 +7,8 @@ function setup() {
   const data = new Map();
   const storage = {
     getItem: key => data.get(key) ?? null,
-    setItem: (key, value) => data.set(key, String(value))
+    setItem: (key, value) => data.set(key, String(value)),
+    removeItem: key => data.delete(key)
   };
   class Element extends EventTarget {
     constructor() {
@@ -54,7 +55,7 @@ function setup() {
   document.createElement = () => new Element();
   document.visibilityState = "visible";
   const window = new EventTarget();
-  const context = { window, document, localStorage: storage, URLSearchParams, console };
+  const context = { window, document, localStorage: storage, URLSearchParams, console, Event };
   vm.runInNewContext(fs.readFileSync("listening-history.js", "utf8"), context);
   const audio = new Audio();
   return { history: window.ListeningHistory, audio, storage, window };
@@ -143,4 +144,36 @@ test("creates exact-item links for each category", () => {
     "podcast-player.html?rss=feed%3Fx%3D1&episode=https%3A%2F%2Fexample.com%2Fa.mp3");
   assert.equal(history.urlFor({ ...item, type: "audiobook", collectionId: "book", trackId: "part 2.mp3" }),
     "audiobook-player.html?id=book&track=part+2.mp3");
+});
+
+test("merges guest history into an isolated account and preserves newer rewinds", () => {
+  const { history } = setup();
+  history.save(item, 100, 200);
+  const guest = history.read()[0];
+  history.useAccount("alice");
+  history.importGuest();
+  history.merge([{ ...guest, position: 25, updatedAt: guest.updatedAt + 1 }]);
+  assert.equal(history.find(item).position, 25);
+  history.merge([{ ...guest, position: 150 }]);
+  assert.equal(history.find(item).position, 25);
+  history.useAccount("bob");
+  assert.equal(history.read().length, 0);
+  history.useAccount(null);
+  assert.equal(history.read().length, 0);
+  history.useAccount("alice");
+  assert.equal(history.find(item).position, 25);
+});
+
+test("cleared history is a tombstone that beats older updates and suppresses legacy restore", () => {
+  const { history, storage, audio } = setup();
+  storage.setItem("archive_one.mp3", "42");
+  history.save(item, 50, 200);
+  const older = history.read()[0];
+  history.clear();
+  history.merge([older]);
+  assert.equal(history.read().length, 0);
+  const player = history.attach(audio);
+  player.load(item, false);
+  audio.dispatchEvent(event("loadedmetadata"));
+  assert.equal(audio.currentTime, 0);
 });

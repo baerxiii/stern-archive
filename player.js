@@ -38,11 +38,10 @@ if (pageTitle) {
 const nowPlaying = document.getElementById("nowPlaying");
 
 if (!archiveId) {
-  document.body.innerHTML += `
-    <p style="color:#f8d7da;padding:20px;">
-      Missing archiveId in the URL.
-    </p>
-  `;
+  const errorMessage = document.createElement("p");
+  errorMessage.className = "player-error";
+  errorMessage.textContent = "Missing archiveId in the URL.";
+  document.querySelector(".player-panel").appendChild(errorMessage);
   throw new Error("Missing archiveId");
 }
 
@@ -256,6 +255,7 @@ fetch(`https://archive.org/metadata/${archiveId}`)
     return response.json();
   })
   .then(async data => {
+    await window.HistorySync.ready;
     if (!mainPlayer) {
       throw new Error("audioPlayer element is missing.");
     }
@@ -645,7 +645,13 @@ fetch(`https://archive.org/metadata/${archiveId}`)
 
     renderEpisodes();
 
-    const lastEpisode = JSON.parse(localStorage.getItem("currentEpisode") || "null");
+    const lastSaved = ListeningHistory.read()
+      .filter(item => item.type === "archive" && item.collectionId === archiveId)
+      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    const lastEpisode = lastSaved
+      ? { archiveId, fileName: lastSaved.trackId, displayName: lastSaved.title }
+      : (!window.HistorySync.user && !ListeningHistory.readAll().length
+        ? JSON.parse(localStorage.getItem("currentEpisode") || "null") : null);
     const requestedFile = params.get("file");
 
     if (requestedFile) {
@@ -677,9 +683,8 @@ fetch(`https://archive.org/metadata/${archiveId}`)
   })
   .catch(error => {
     console.error(error);
-    document.body.innerHTML += `
-      <p style="color:#f8d7da;padding:20px;">
-        Error loading archive.
-      </p>
-    `;
+    const errorMessage = document.createElement("p");
+    errorMessage.className = "player-error";
+    errorMessage.textContent = "Error loading archive.";
+    document.getElementById("archiveEpisodes").appendChild(errorMessage);
   });

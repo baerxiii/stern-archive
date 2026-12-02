@@ -12,6 +12,7 @@ async function load(url, fetch) {
     }
   };
   const context = {
+    window: { HistorySync: { ready: Promise.resolve() } },
     location: { search: `?${new URLSearchParams({ rss: url })}` },
     document,
     URLSearchParams,

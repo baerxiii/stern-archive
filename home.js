@@ -28,7 +28,7 @@
       episode = null;
     }
 
-    if (!episode || !episode.archiveId || !episode.fileName) {
+    if (window.HistorySync.user || ListeningHistory.readAll().length || !episode || !episode.archiveId || !episode.fileName) {
       card.innerHTML = `
         <div class="recent-art" aria-hidden="true">♫</div>
         <div class="recent-copy"><span class="status-pill">Ready when you are</span><h3>No episodes played yet</h3><p>Choose an archive and your latest episode will be waiting here.</p><a class="text-link" href="library.html">Browse the library <span aria-hidden="true">→</span></a></div>
@@ -47,6 +47,7 @@
   }
 
   renderRecentlyPlayed();
+  window.addEventListener("historychange", renderRecentlyPlayed);
   window.addEventListener("storage", (event) => {
     if (event.key === "currentEpisode" || event.key === ListeningHistory.key) renderRecentlyPlayed();
   });

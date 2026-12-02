@@ -5,6 +5,76 @@
     audiobook: document.getElementById("audiobookHistory")
   };
   const errorEl = document.getElementById("historyError");
+  const form = document.getElementById("listenerSignIn");
+  const message = document.getElementById("accountMessage");
+  const syncStatus = document.getElementById("syncStatus");
+  const signOut = document.getElementById("listenerSignOut");
+
+  function renderAccount() {
+    syncStatus.textContent = HistorySync.status;
+    form.hidden = Boolean(HistorySync.user);
+    signOut.hidden = !HistorySync.user;
+  }
+
+  async function authenticate(signUp) {
+    if (!form.reportValidity()) return;
+    if (!HistorySync.client) {
+      message.textContent = "Sign-in is unavailable. Check your connection and try again.";
+      return;
+    }
+    const credentials = {
+      email: document.getElementById("listenerEmail").value.trim(),
+      password: document.getElementById("listenerPassword").value
+    };
+    try {
+      message.textContent = signUp ? "Creating account…" : "Signing in…";
+      const { data, error } = signUp
+        ? await HistorySync.client.auth.signUp(credentials)
+        : await HistorySync.client.auth.signInWithPassword(credentials);
+      if (error) throw error;
+      document.getElementById("listenerPassword").value = "";
+      message.textContent = signUp && !data.session
+        ? "Check your email to confirm your account, then sign in."
+        : "Signed in.";
+    } catch (error) {
+      console.error("Account authentication failed", error);
+      message.textContent = error.message || "Could not sign in. Please try again.";
+    }
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    authenticate(false);
+  });
+  document.getElementById("listenerSignUp").addEventListener("click", () => authenticate(true));
+  signOut.addEventListener("click", async () => {
+    try {
+      const { error } = await HistorySync.client.auth.signOut();
+      if (error) throw error;
+      message.textContent = "Signed out. Listening on this device is now local.";
+    } catch (error) {
+      console.error("Could not sign out", error);
+      message.textContent = "Could not sign out. Please try again.";
+    }
+  });
+  document.getElementById("clearHistory").addEventListener("click", async () => {
+    if (!window.confirm("Clear your listening history? This also clears synced history when signed in.")) return;
+    try {
+      if (HistorySync.user && !await HistorySync.sync()) {
+        message.textContent = "Could not refresh synced history. Try clearing it again when sync is available.";
+        return;
+      }
+      ListeningHistory.clear();
+      localStorage.removeItem("currentEpisode");
+      localStorage.removeItem("currentAudiobook");
+      message.textContent = HistorySync.user
+        ? "History cleared on this device. The change will sync to your other devices."
+        : "History cleared on this device.";
+    } catch (error) {
+      console.error("Could not clear listening history", error);
+      message.textContent = "Could not clear history. Check your browser storage.";
+    }
+  });
 
   function formatTime(value) {
     const seconds = Math.max(0, Math.floor(Number(value) || 0));
@@ -58,6 +128,9 @@
   }
 
   render();
+  renderAccount();
+  window.addEventListener("historychange", render);
+  window.addEventListener("historysyncchange", renderAccount);
   window.addEventListener("storage", event => {
     if (event.key === ListeningHistory.key) render();
   });

@@ -40,6 +40,7 @@ function formatDuration(length) {
 }
 
 async function loadBook() {
+  await window.HistorySync.ready;
   if (!identifier) throw new Error("Missing audiobook ID.");
   const response = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`);
   if (!response.ok) throw new Error(`Could not load audiobook (${response.status}).`);
@@ -115,7 +116,7 @@ async function loadBook() {
         if (index < 0) index = groupIndex;
       }
     }
-    if (!requested && index < 0) {
+    if (!requested && index < 0 && !window.HistorySync.user && !ListeningHistory.readAll().length) {
       const old = JSON.parse(localStorage.getItem("currentAudiobook") || "null");
       if (old?.identifier === identifier) {
         const track = tracks.flatMap(group => group.variants).find(file =>

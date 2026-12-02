@@ -1,9 +1,10 @@
 (() => {
   const KEY = "sternListeningHistoryV1";
+  let activeKey = KEY;
 
-  function read() {
+  function readAll() {
     try {
-      const entries = JSON.parse(localStorage.getItem(KEY) || "[]");
+      const entries = JSON.parse(localStorage.getItem(activeKey) || "[]");
       if (!Array.isArray(entries)) throw new Error("Invalid listening history");
       return entries;
     } catch (error) {
@@ -12,8 +13,13 @@
     }
   }
 
+  function read() {
+    return readAll().filter(entry => !entry.deleted);
+  }
+
   function write(entries) {
-    localStorage.setItem(KEY, JSON.stringify(entries));
+    localStorage.setItem(activeKey, JSON.stringify(entries));
+    window.dispatchEvent(new Event("historychange"));
   }
 
   function idFor(item) {
@@ -39,18 +45,51 @@
   }
 
   function find(item) {
-    return read().find(entry => entry.id === idFor(item));
+    const entry = readAll().find(entry => entry.id === idFor(item));
+    return entry?.deleted ? { ...entry, completed: true } : entry;
   }
 
   function save(item, position, duration, completed = false) {
-    const entries = read();
+    const entries = readAll();
     const id = idFor(item);
+    const previous = entries.find(existing => existing.id === id);
     const entry = {
       ...item, id, position: Math.max(0, position),
       duration: Number.isFinite(duration) && duration > 0 ? duration : null,
-      completed, updatedAt: Date.now()
+      completed, updatedAt: Math.max(Date.now(), (previous?.updatedAt || 0) + 1)
     };
     write([entry, ...entries.filter(existing => existing.id !== id)]);
+  }
+
+  function merge(entries) {
+    const byId = new Map(readAll().map(entry => [entry.id, entry]));
+    for (const entry of entries) {
+      const existing = byId.get(entry.id);
+      if (!existing || entry.updatedAt >= existing.updatedAt) byId.set(entry.id, entry);
+    }
+    write([...byId.values()]);
+  }
+
+  function useAccount(userId) {
+    const nextKey = userId ? `${KEY}:${userId}` : KEY;
+    if (activeKey === nextKey) return;
+    activeKey = nextKey;
+    window.dispatchEvent(new Event("historychange"));
+  }
+
+  function importGuest() {
+    if (activeKey === KEY) return;
+    const guest = JSON.parse(localStorage.getItem(KEY) || "[]");
+    if (!Array.isArray(guest)) throw new Error("Invalid local listening history");
+    merge(guest);
+    localStorage.removeItem(KEY);
+  }
+
+  function clear() {
+    const timestamp = Date.now();
+    write(readAll().map(entry => ({
+      id: entry.id, deleted: true, updatedAt: Math.max(timestamp, entry.updatedAt + 1)
+    })));
   }
 
   function legacyPosition(item) {
@@ -160,5 +199,7 @@
     return { load, flush };
   }
 
-  window.ListeningHistory = { read, find, save, idFor, urlFor, attach, key: KEY };
+  window.ListeningHistory = { read, readAll, merge, useAccount, importGuest, clear,
+    find, save, idFor, urlFor, attach, key: KEY,
+    get activeKey() { return activeKey; } };
 })();

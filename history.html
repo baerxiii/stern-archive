@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101114">
+  <meta name="theme-color" content="#f4f0e9">
   <title>Listening history · Stern Archive</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="modern.css">
@@ -18,9 +18,29 @@
       <div class="history-intro">
         <p class="eyebrow">Pick up where you left off</p>
         <h1>Listening history</h1>
-        <p>Positions are saved in this browser on this device. Clearing browser data removes your history.</p>
+        <p>Pick up on any device when you sign in, or keep listening locally without an account.</p>
         <p id="historyError" class="playback-status" role="status"></p>
       </div>
+      <section class="history-account" aria-labelledby="syncHeading">
+        <div>
+          <p class="eyebrow">Your listening, everywhere</p>
+          <h2 id="syncHeading">Sync your history</h2>
+          <p id="syncStatus" role="status">Checking history sync…</p>
+        </div>
+        <form id="listenerSignIn" class="listener-form">
+          <label>Email<input id="listenerEmail" type="email" autocomplete="email" required></label>
+          <label>Password<input id="listenerPassword" type="password" autocomplete="current-password" minlength="6" required></label>
+          <div class="listener-actions">
+            <button type="submit" class="primary-btn">Sign in</button>
+            <button type="button" id="listenerSignUp" class="nav-link">Create account</button>
+          </div>
+        </form>
+        <div class="listener-actions">
+          <button type="button" id="listenerSignOut" class="nav-link" hidden>Sign out</button>
+          <button type="button" id="clearHistory" class="delete-btn">Clear history</button>
+        </div>
+        <p id="accountMessage" role="status"></p>
+      </section>
       <section class="history-section" aria-labelledby="archiveHeading">
         <h2 id="archiveHeading">Stern archives</h2>
         <div id="archiveHistory" class="history-list"></div>
@@ -36,6 +56,8 @@
     </main>
   </div>
   <script src="listening-history.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="history-sync.js"></script>
   <script src="history.js"></script>
 </body>
 </html>

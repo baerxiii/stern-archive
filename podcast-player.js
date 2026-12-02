@@ -8,6 +8,7 @@ const corbettFeed = "https://www.corbettreport.com/newrss.xml";
 const corbettProxy = "https://uzbbwvihkfzdbnowhglc.supabase.co/functions/v1/Corbett-feed";
 
 async function loadPodcast() {
+  await window.HistorySync.ready;
   if (!rssUrl) throw new Error("Missing podcast feed URL.");
   let response;
   try {

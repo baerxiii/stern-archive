@@ -32,12 +32,14 @@ async function setup({ query = "?id=book", history = [], old = null } = {}) {
   const loads = [];
   const context = {
     URLSearchParams, console, location: { search: query },
+    window: { HistorySync: { ready: Promise.resolve(), user: null } },
     document: { getElementById: id => elements[id], createElement: () => new Element() },
     localStorage: { getItem: () => old && JSON.stringify(old) },
     fetch: async () => ({ ok: true, json: async () => ({ files, metadata: { title: "Book" } }) }),
     ListeningHistory: {
       attach: () => ({ load: (item, autoplay) => loads.push({ item, autoplay }) }),
-      read: () => history
+      read: () => history,
+      readAll: () => history
     }
   };
   vm.runInNewContext(fs.readFileSync("audiobook-player.js", "utf8"), context);

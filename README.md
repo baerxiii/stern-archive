@@ -2,9 +2,25 @@
 
 Listening history saves each archive episode, podcast episode, and audiobook chapter
 in the browser's local storage. Open History to resume an item or play a finished
-item again. History is local to the browser and device; clearing site data removes
-it. Previously saved archive and audiobook positions are used when those items
-are opened. Playback requires access to the original archive or podcast feed.
+item again. Audio players include seeking, 30-second skips, playback speed, and
+volume controls. History is local to the browser and device; clearing site data
+removes it unless you sign in to sync it. On the History page, create an account
+or sign in on each device to sync archive, podcast, and audiobook positions.
+Existing local history is merged into the account on sign-in. Playback stays
+available offline; pending changes sync when connectivity returns. The most
+recently updated position wins, including rewinds, so device clocks should be
+correct. Use **Clear history** to clear your account history across devices;
+this requires a successful sync first. Signing out leaves account history in a
+separate local cache and switches the browser back to local-only history.
+Previously saved archive and audiobook positions are used when those items are
+opened. Playback requires access to the original archive or podcast feed.
+
+To enable history sync, a Supabase administrator must apply
+`database/listening-history.sql` in the SQL editor and enable email/password
+authentication. Configure email confirmation and the Supabase site/redirect URL
+for the deployed site. Sync stores item titles, source URLs, playback positions,
+and completion status in the account. Row-level security restricts history to
+its owner. Editor access remains separately controlled by the editor allowlist.
 
 ## Video
 
