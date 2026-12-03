@@ -301,8 +301,8 @@ fetch(`https://archive.org/metadata/${archiveId}`)
     const search = document.createElement("input");
     search.type = "text";
     search.placeholder = "Search episodes...";
+    search.setAttribute("aria-label", "Search episodes");
     search.className = "episode-search";
-    search.style.marginTop = "18px";
     archiveEpisodes.appendChild(search);
 
     const episodeList = document.createElement("div");
