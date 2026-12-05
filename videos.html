@@ -68,29 +68,6 @@
       supabaseAnonKey: "sb_publishable_a6YEwdDOpkZ6BI8pHXVPnQ_WlFMlHmf"
     };
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const addVideoBtn = document.getElementById("addVideoBtn");
-      const addVideoPanel = document.getElementById("addVideoPanel");
-      const closeVideoPanel = document.getElementById("closeVideoPanel");
-
-      function setVideoPanelOpen(isOpen) {
-        if (!addVideoPanel) return;
-        addVideoPanel.classList.toggle("hidden", !isOpen);
-        addVideoPanel.hidden = !isOpen;
-        if (addVideoBtn) {
-          addVideoBtn.setAttribute("aria-expanded", String(isOpen));
-        }
-      }
-
-      addVideoBtn?.addEventListener("click", () => {
-        const isCurrentlyHidden = addVideoPanel?.classList.contains("hidden") ?? true;
-        setVideoPanelOpen(isCurrentlyHidden);
-      });
-
-      closeVideoPanel?.addEventListener("click", () => {
-        setVideoPanelOpen(false);
-      });
-    });
   </script>
   <script src="videos.js"></script>
 </body>

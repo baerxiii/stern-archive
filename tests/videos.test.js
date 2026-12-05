@@ -88,6 +88,8 @@ function setup({ authorized = true, databaseError = false, migrationMissing = fa
   const window = { STERN_ARCHIVE_CONFIG: { supabaseUrl: "https://example.test", supabaseAnonKey: "key" }, supabase: { createClient: () => client } };
   const context = { document, window, URL, console: { error() {} }, confirm: () => true,
     fetch: fetchImpl || (async () => ({ ok: true, json: async () => metadata })) };
+  document.getElementById("addVideoPanel").hidden = true;
+  document.getElementById("addVideoPanel").classList.add("hidden");
   document.getElementById("addVideoForm").button = new Element();
   document.getElementById("signInForm").button = new Element();
   vm.runInNewContext(fs.readFileSync("videos.js", "utf8"), context);
@@ -98,6 +100,27 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const click = element => element.dispatchEvent(new Event("click"));
 const submit = element => element.dispatchEvent(new Event("submit", { cancelable: true }));
 const cards = document => document.getElementById("videoArchives").children.flatMap(group => group.children[1]?.children || []);
+
+test("add and edit controls show and close the complete form", async () => {
+  const { document } = setup();
+  await tick();
+  const get = id => document.getElementById(id);
+  const panel = get("addVideoPanel");
+  click(get("addVideoBtn"));
+  assert.equal(panel.hidden, false);
+  assert.equal(panel.classList.contains("hidden"), false);
+  assert.equal(get("addVideoBtn").attributes["aria-expanded"], "true");
+  click(get("addVideoBtn"));
+  assert.equal(panel.hidden, true);
+  assert.equal(get("addVideoBtn").attributes["aria-expanded"], "false");
+  click(cards(document)[0].children[1].children[1]);
+  assert.equal(panel.hidden, false);
+  assert.equal(get("videoArchiveTitle").value, "1998 video archive");
+  click(get("closeVideoPanel"));
+  assert.equal(panel.hidden, true);
+  assert.doesNotMatch(fs.readFileSync("modern.css", "utf8"), /collapsible-panel:not\(\[data-open/);
+  assert.doesNotMatch(fs.readFileSync("videos.html", "utf8"), /setVideoPanelOpen/);
+});
 
 test("browses deduplicated MP4s, filters, and selects encoded video URLs", async () => {
   const { document } = setup();
