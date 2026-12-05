@@ -39,8 +39,8 @@ function setup({ authorized = true, databaseError = false, migrationMissing = fa
     reset() { this.resetCalled = true; }
     pause() {}
     load() {}
-    focus() {}
-    scrollIntoView() {}
+    focus(options) { this.focusOptions = options; }
+    scrollIntoView(options) { this.scrollOptions = options; this.scrollCount = (this.scrollCount || 0) + 1; }
   }
   const elements = new Map();
   const document = {
@@ -127,6 +127,9 @@ test("browses deduplicated MP4s, filters, and selects encoded video URLs", async
   await tick();
   const get = id => document.getElementById(id);
   click(cards(document)[0].children[1].children[0]);
+  assert.equal(get("videoBrowser").hidden, false);
+  assert.equal(get("videoBrowser").scrollOptions.block, "start");
+  assert.equal(get("videoArchiveHeading").focusOptions.preventScroll, true);
   await tick();
   assert.match(get("videoStatus").textContent, /2 MP4 videos/);
   assert.match(get("videoEmbed").src, /archive\.org\/embed\/1998/);
@@ -135,6 +138,7 @@ test("browses deduplicated MP4s, filters, and selects encoded video URLs", async
   get("videoSearch").dispatchEvent(new Event("input"));
   assert.equal(get("videoFiles").children.length, 1);
   click(get("videoFiles").children[0]);
+  assert.equal(get("videoBrowser").scrollCount, 2);
   assert.equal(get("videoPlayer").src, "https://archive.org/download/1998.03.11-blockbuster-awards-e/1999%20Other%20%26%20show.mp4");
   assert.equal(get("videoEmbedContainer").hidden, true);
   assert.equal(get("videoPlayerContainer").hidden, false);
