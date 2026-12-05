@@ -573,8 +573,7 @@ details[open] > summary.collapsible-trigger::after {
   border-top: 1px solid var(--line);
 }
 
-.collapsible-panel[hidden] > .collapsible-body,
-.collapsible-panel:not([data-open="true"]):not(.is-open) > .collapsible-body {
+.collapsible-panel[hidden] > .collapsible-body {
   display: none;
 }
 

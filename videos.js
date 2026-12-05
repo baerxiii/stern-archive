@@ -25,13 +25,14 @@
   function syncPanelExpanded() {
     const btn = el("addVideoBtn");
     if (btn && panel) {
-      btn.setAttribute("aria-expanded", String(!panel.classList.contains("hidden")));
+      btn.setAttribute("aria-expanded", String(!panel.hidden));
     }
   }
 
   function hidePanel() {
     editingArchive = null;
     panel.classList.add("hidden");
+    panel.hidden = true;
     syncPanelExpanded();
   }
 
@@ -295,13 +296,14 @@
     el("videoFormHeading").textContent = archive ? "Edit video archive" : "Add a video archive";
     message(el("videoFormMessage"), "");
     panel.classList.remove("hidden");
+    panel.hidden = false;
     syncPanelExpanded();
     el("videoArchiveInput").focus();
     panel.scrollIntoView({ block: "nearest" });
   }
 
   el("addVideoBtn").addEventListener("click", () => {
-    const isOpen = !panel.classList.contains("hidden") && !editingArchive;
+    const isOpen = !panel.hidden && !editingArchive;
     if (isOpen) hidePanel();
     else showForm();
   });
