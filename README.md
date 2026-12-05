@@ -26,7 +26,8 @@ its owner. Editor access remains separately controlled by the editor allowlist.
 
 The Video page lists archives and reads each item's MP4 files directly from
 Internet Archive. Choose an archive, then select and play a video; use the search
-box to filter its file list. Its embedded Archive.org player and original page
+box to filter its file list. The page moves to the player when you open an
+archive or select a video. Its embedded Archive.org player and original page
 are also available. Availability and playback depend on Internet Archive; video
 playback is not included in the site's listening history.
 

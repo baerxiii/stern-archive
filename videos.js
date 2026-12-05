@@ -178,6 +178,7 @@
         el("videoNowPlaying").textContent = `Selected: ${file.name}`;
         message(el("videoStatus"), "Press play to watch the selected video.");
         player.load();
+        el("videoBrowser").scrollIntoView({ block: "start" });
       });
       list.appendChild(button);
     });
@@ -200,6 +201,8 @@
     el("videoEmbed").src = `https://archive.org/embed/${encodeURIComponent(archive.archive_id)}`;
     el("videoSource").href = `https://archive.org/details/${encodeURIComponent(archive.archive_id)}`;
     message(el("videoStatus"), "Loading videos from Internet Archive…");
+    el("videoArchiveHeading").focus({ preventScroll: true });
+    el("videoBrowser").scrollIntoView({ block: "start" });
     try {
       const result = await fetchFiles(archive.archive_id);
       if (request !== requestNumber) return;
