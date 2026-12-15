@@ -28,21 +28,21 @@
     };
     try {
       message.textContent = signUp ? "Creating account…" : "Signing in…";
-      const { data, error } = signUp
-        ? await HistorySync.client.auth.signUp(credentials)
-        : await HistorySync.client.auth.signInWithPassword(credentials);
+      const { data, error } = signUp ?
+      await HistorySync.client.auth.signUp(credentials) :
+      await HistorySync.client.auth.signInWithPassword(credentials);
       if (error) throw error;
       document.getElementById("listenerPassword").value = "";
-      message.textContent = signUp && !data.session
-        ? "Check your email to confirm your account, then sign in."
-        : "Signed in.";
+      message.textContent = signUp && !data.session ?
+      "Check your email to confirm your account, then sign in." :
+      "Signed in.";
     } catch (error) {
       console.error("Account authentication failed", error);
       message.textContent = error.message || "Could not sign in. Please try again.";
     }
   }
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     authenticate(false);
   });
@@ -60,16 +60,16 @@
   document.getElementById("clearHistory").addEventListener("click", async () => {
     if (!window.confirm("Clear your listening history? This also clears synced history when signed in.")) return;
     try {
-      if (HistorySync.user && !await HistorySync.sync()) {
+      if (HistorySync.user && !(await HistorySync.sync())) {
         message.textContent = "Could not refresh synced history. Try clearing it again when sync is available.";
         return;
       }
       ListeningHistory.clear();
       localStorage.removeItem("currentEpisode");
       localStorage.removeItem("currentAudiobook");
-      message.textContent = HistorySync.user
-        ? "History cleared on this device. The change will sync to your other devices."
-        : "History cleared on this device.";
+      message.textContent = HistorySync.user ?
+      "History cleared on this device. The change will sync to your other devices." :
+      "History cleared on this device.";
     } catch (error) {
       console.error("Could not clear listening history", error);
       message.textContent = "Could not clear history. Check your browser storage.";
@@ -96,7 +96,7 @@
 
     Object.entries(sections).forEach(([type, container]) => {
       container.replaceChildren();
-      const items = entries.filter(entry => entry.type === type);
+      const items = entries.filter((entry) => entry.type === type);
       if (!items.length) {
         const empty = document.createElement("p");
         empty.className = "history-empty";
@@ -104,7 +104,7 @@
         container.appendChild(empty);
         return;
       }
-      items.forEach(item => {
+      items.forEach((item) => {
         const card = document.createElement("article");
         card.className = "history-item";
         const copy = document.createElement("div");
@@ -131,7 +131,7 @@
   renderAccount();
   window.addEventListener("historychange", render);
   window.addEventListener("historysyncchange", renderAccount);
-  window.addEventListener("storage", event => {
+  window.addEventListener("storage", (event) => {
     if (event.key === ListeningHistory.key) render();
   });
 })();

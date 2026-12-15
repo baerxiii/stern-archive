@@ -37,7 +37,7 @@
     }
 
     const title = episode.archiveTitle || episode.title || "Stern Archive";
-    const episodeName = episode.displayName || episode.fileName.replace(/\.[^.]+$/, "").replaceAll("_", " ");
+    const episodeName = episode.displayName || episode.fileName.replace(/\.[^.]+$/, "").split("_").join(" ");
     const playerUrl = `player.html?archiveId=${encodeURIComponent(episode.archiveId)}&title=${encodeURIComponent(title)}`;
     card.innerHTML = `
       <div class="recent-art playing-art" aria-hidden="true"><span>♫</span><div class="mini-wave"><i></i><i></i><i></i><i></i><i></i></div></div>

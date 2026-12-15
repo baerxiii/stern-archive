@@ -1,8 +1,8 @@
 (() => {
   const config = window.STERN_ARCHIVE_CONFIG || {};
-  const client = window.supabase && config.supabaseUrl && config.supabaseAnonKey
-    ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey)
-    : null;
+  const client = window.supabase && config.supabaseUrl && config.supabaseAnonKey ?
+  window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) :
+  null;
   const container = document.getElementById("podcastList");
   const message = document.getElementById("podcastMessage");
   const authStatus = document.getElementById("authStatus");
@@ -21,14 +21,14 @@
   }
 
   function mutationError(error) {
-    return error.code === "42501"
-      ? `${error.message}. Apply database/shared-podcast-management.sql in Supabase, then retry.`
-      : error.message;
+    return error.code === "42501" ?
+    `${error.message}. Apply database/shared-podcast-management.sql in Supabase, then retry.` :
+    error.message;
   }
 
   function render() {
     container.replaceChildren();
-    podcasts.forEach(podcast => {
+    podcasts.forEach((podcast) => {
       const card = document.createElement("article");
       card.className = "library-card";
       const label = document.createElement("span");
@@ -83,7 +83,7 @@
     }
 
     const seenFeeds = new Set();
-    podcasts = [...defaults, ...shared].filter(podcast => {
+    podcasts = [...defaults, ...shared].filter((podcast) => {
       const key = podcast.rss.trim();
       if (seenFeeds.has(key)) return false;
       seenFeeds.add(key);
@@ -92,7 +92,7 @@
     render();
   }
 
-  async function updateAuth() {
+  async function updateAuth() {var _sessionData$session;
     if (!client) {
       addButton.disabled = true;
       showMessage(authStatus, "Sign-in is unavailable. Shared podcast editing requires the database configuration.", true);
@@ -100,7 +100,7 @@
     }
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError) throw sessionError;
-    const user = sessionData.session?.user;
+    const user = (_sessionData$session = sessionData.session) === null || _sessionData$session === void 0 ? void 0 : _sessionData$session.user;
     editor = false;
     if (user) {
       const { data, error } = await client.from("library_editors").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -111,20 +111,20 @@
     document.getElementById("signOutBtn").hidden = !user;
     addButton.disabled = !editor;
     if (!editor) addPanel.classList.add("hidden");
-    showMessage(authStatus, user
-      ? (editor ? "Signed in as an authorized editor." : "Signed in, but this account is not authorized to edit podcasts.")
-      : "Sign in with an authorized editor account to add shared podcasts.");
+    showMessage(authStatus, user ?
+    editor ? "Signed in as an authorized editor." : "Signed in, but this account is not authorized to edit podcasts." :
+    "Sign in with an authorized editor account to add shared podcasts.");
   }
 
   addButton.addEventListener("click", () => {
-    if (addPanel.classList.contains("hidden")) showPodcastForm();
-    else addPanel.classList.add("hidden");
+    if (addPanel.classList.contains("hidden")) showPodcastForm();else
+    addPanel.classList.add("hidden");
   });
   function showPodcastForm(podcast = null) {
     editingPodcast = podcast;
     document.getElementById("podcastFormHeading").textContent = podcast ? "Edit podcast" : "Add a podcast";
-    document.getElementById("podcastName").value = podcast?.name || "";
-    document.getElementById("podcastRss").value = podcast?.rss || "";
+    document.getElementById("podcastName").value = (podcast === null || podcast === void 0 ? void 0 : podcast.name) || "";
+    document.getElementById("podcastRss").value = (podcast === null || podcast === void 0 ? void 0 : podcast.rss) || "";
     showMessage(formMessage, "");
     addPanel.classList.remove("hidden");
     document.getElementById("podcastName").focus();
@@ -135,7 +135,7 @@
     addPanel.classList.add("hidden");
   });
 
-  addForm.addEventListener("submit", async event => {
+  addForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = addForm.querySelector('button[type="submit"]');
     const name = document.getElementById("podcastName").value.trim();
@@ -156,22 +156,22 @@
       showMessage(formMessage, "Sign in with an authorized editor account.", true);
       return;
     }
-    if (podcasts.some(podcast => podcast.rss.trim() === rss && podcast.id !== editingPodcast?.id)) {
+    if (podcasts.some((podcast) => podcast.rss.trim() === rss && podcast.id !== (editingPodcast === null || editingPodcast === void 0 ? void 0 : editingPodcast.id))) {
       showMessage(formMessage, "That RSS feed is already on the podcast page.", true);
       return;
     }
 
     button.disabled = true;
-    try {
+    try {var _result$data;
       const previous = editingPodcast;
       showMessage(formMessage, previous ? "Updating podcast…" : "Saving podcast…");
-      const result = previous
-        ? await client.from("shared_podcasts").update({ name, rss }).eq("id", previous.id).select("id,name,rss")
-        : await client.from("shared_podcasts").insert({ name, rss }).select("id");
+      const result = previous ?
+      await client.from("shared_podcasts").update({ name, rss }).eq("id", previous.id).select("id,name,rss") :
+      await client.from("shared_podcasts").insert({ name, rss }).select("id");
       if (result.error) throw result.error;
-      if (!result.data?.length) throw new Error("The database did not confirm the new podcast.");
-      if (previous) podcasts = podcasts.map(podcast => podcast.id === previous.id ? result.data[0] : podcast);
-      else podcasts.push({ id: result.data[0].id, name, rss });
+      if (!((_result$data = result.data) !== null && _result$data !== void 0 && _result$data.length)) throw new Error("The database did not confirm the new podcast.");
+      if (previous) podcasts = podcasts.map((podcast) => podcast.id === previous.id ? result.data[0] : podcast);else
+      podcasts.push({ id: result.data[0].id, name, rss });
       render();
       addForm.reset();
       editingPodcast = null;
@@ -190,11 +190,11 @@
     if (!editor || !podcast.id) return;
     if (!confirm(`Delete "${podcast.name}" from the shared podcast list?`)) return;
     button.disabled = true;
-    try {
+    try {var _result$data2;
       const result = await client.from("shared_podcasts").delete().eq("id", podcast.id).select("id");
       if (result.error) throw result.error;
-      if (!result.data?.length) throw new Error("The database did not confirm the deletion.");
-      podcasts = podcasts.filter(item => item.id !== podcast.id);
+      if (!((_result$data2 = result.data) !== null && _result$data2 !== void 0 && _result$data2.length)) throw new Error("The database did not confirm the deletion.");
+      podcasts = podcasts.filter((item) => item.id !== podcast.id);
       render();
       showMessage(message, "Podcast deleted from the shared list.");
     } catch (error) {
@@ -204,7 +204,7 @@
     }
   }
 
-  signInForm.addEventListener("submit", async event => {
+  signInForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = signInForm.querySelector("button");
     button.disabled = true;
