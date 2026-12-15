@@ -2,9 +2,9 @@
   const defaultArchive = { archive_id: "1998.03.11-blockbuster-awards-e", title: "1998 video archive" };
   const defaultCategory = "Uncategorized";
   const config = window.STERN_ARCHIVE_CONFIG || {};
-  const client = window.supabase && config.supabaseUrl && config.supabaseAnonKey
-    ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) : null;
-  const el = id => document.getElementById(id);
+  const client = window.supabase && config.supabaseUrl && config.supabaseAnonKey ?
+  window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) : null;
+  const el = (id) => document.getElementById(id);
   const panel = el("addVideoPanel");
   const form = el("addVideoForm");
   const player = el("videoPlayer");
@@ -54,9 +54,9 @@
 
   function videoFiles(metadata) {
     if (!Array.isArray(metadata.files)) throw new Error("Archive.org did not return a file list.");
-    const byName = new Map(metadata.files.filter(file => typeof file.name === "string").map(file => [file.name, file]));
+    const byName = new Map(metadata.files.filter((file) => typeof file.name === "string").map((file) => [file.name, file]));
     const selected = new Map();
-    metadata.files.filter(file => typeof file.name === "string" && /\.mp4$/i.test(file.name)).forEach(file => {
+    metadata.files.filter((file) => typeof file.name === "string" && /\.mp4$/i.test(file.name)).forEach((file) => {
       let original = file;
       const seen = new Set();
       while (original.original && byName.has(original.original) && !seen.has(original.name)) {
@@ -65,7 +65,7 @@
       }
       const key = original.name.replace(/\.ia\.mp4$/i, ".mp4").toLowerCase();
       const previous = selected.get(key);
-      if (!previous || (/\.ia\.mp4$/i.test(previous.name) && !/\.ia\.mp4$/i.test(file.name))) {
+      if (!previous || /\.ia\.mp4$/i.test(previous.name) && !/\.ia\.mp4$/i.test(file.name)) {
         selected.set(key, file);
       }
     });
@@ -82,8 +82,8 @@
     const container = el("videoArchives");
     container.replaceChildren();
     const groups = new Map();
-    archives.forEach(archive => {
-      const category = archive.category?.trim() || defaultCategory;
+    archives.forEach((archive) => {var _archive$category;
+      const category = ((_archive$category = archive.category) === null || _archive$category === void 0 ? void 0 : _archive$category.trim()) || defaultCategory;
       const key = category.toLocaleLowerCase();
       if (!groups.has(key)) groups.set(key, { name: category, items: [] });
       groups.get(key).items.push(archive);
@@ -98,8 +98,8 @@
       details.className = "archive-category";
       details.open = openCategories.has(key);
       details.addEventListener("toggle", () => {
-        if (details.open) openCategories.add(key);
-        else openCategories.delete(key);
+        if (details.open) openCategories.add(key);else
+        openCategories.delete(key);
       });
       const summary = document.createElement("summary");
       const heading = document.createElement("span");
@@ -111,7 +111,7 @@
       summary.append(heading, count);
       const list = document.createElement("div");
       list.className = "library-grid";
-      group.items.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true })).forEach(archive => {
+      group.items.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true })).forEach((archive) => {
         const card = document.createElement("article");
         card.className = "library-card";
         const title = document.createElement("h2");
@@ -158,14 +158,14 @@
     const list = el("videoFiles");
     const filter = el("videoSearch").value.trim().toLowerCase();
     list.replaceChildren();
-    const matches = files.filter(file => file.name.toLowerCase().includes(filter));
+    const matches = files.filter((file) => file.name.toLowerCase().includes(filter));
     if (!matches.length) {
       const empty = document.createElement("p");
       empty.className = "empty-state-text";
       empty.textContent = filter ? "No matching videos." : "No MP4 videos found in this archive.";
       list.appendChild(empty);
     }
-    matches.forEach(file => {
+    matches.forEach((file) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "episode-button";
@@ -233,7 +233,7 @@
       if (managementReady) {
         message(el("videoMessage"), "");
       } else {
-        if (!archives.some(item => item.archive_id === defaultArchive.archive_id)) archives = [defaultArchive, ...archives];
+        if (!archives.some((item) => item.archive_id === defaultArchive.archive_id)) archives = [defaultArchive, ...archives];
         message(el("videoMessage"), "Apply database/video-archive-management.sql to enable archive editing and removal.", true);
       }
     } catch (error) {
@@ -245,11 +245,11 @@
     renderArchives();
   }
 
-  async function updateAuth() {
+  async function updateAuth() {var _sessionData$session;
     if (!client) throw new Error("Sign-in is unavailable.");
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError) throw sessionError;
-    const user = sessionData.session?.user;
+    const user = (_sessionData$session = sessionData.session) === null || _sessionData$session === void 0 ? void 0 : _sessionData$session.user;
     editor = false;
     if (user) {
       const { data, error } = await client.from("library_editors").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -259,20 +259,20 @@
     el("signInForm").hidden = Boolean(user);
     el("signOutBtn").hidden = !user;
     el("addVideoBtn").disabled = !editor || !managementReady;
-    if (!editor) hidePanel();
-    else syncPanelExpanded();
-    message(el("authStatus"), user ? (editor ? "Signed in as an authorized editor." : "This account is not authorized to edit archives.") : "Sign in with an authorized editor account to add shared archives.");
+    if (!editor) hidePanel();else
+    syncPanelExpanded();
+    message(el("authStatus"), user ? editor ? "Signed in as an authorized editor." : "This account is not authorized to edit archives." : "Sign in with an authorized editor account to add shared archives.");
     renderArchives();
   }
 
   async function removeArchive(archive, button) {
     if (!editor || !managementReady || !confirm(`Remove "${archive.title}" from the video list? The original archive will not be deleted.`)) return;
     button.disabled = true;
-    try {
+    try {var _result$data;
       const result = await client.from("shared_video_archives").delete().eq("archive_id", archive.archive_id).select("archive_id");
       if (result.error) throw result.error;
-      if (!result.data?.length) throw new Error("The database did not confirm the removal.");
-      if (activeArchive?.archive_id === archive.archive_id) {
+      if (!((_result$data = result.data) !== null && _result$data !== void 0 && _result$data.length)) throw new Error("The database did not confirm the removal.");
+      if ((activeArchive === null || activeArchive === void 0 ? void 0 : activeArchive.archive_id) === archive.archive_id) {
         ++requestNumber;
         player.pause();
         player.removeAttribute("src");
@@ -293,9 +293,9 @@
   function showForm(archive = null) {
     editingArchive = archive;
     form.reset();
-    el("videoArchiveInput").value = archive?.archive_id || "";
-    el("videoArchiveTitle").value = archive?.title || "";
-    el("videoArchiveCategory").value = archive?.category || "";
+    el("videoArchiveInput").value = (archive === null || archive === void 0 ? void 0 : archive.archive_id) || "";
+    el("videoArchiveTitle").value = (archive === null || archive === void 0 ? void 0 : archive.title) || "";
+    el("videoArchiveCategory").value = (archive === null || archive === void 0 ? void 0 : archive.category) || "";
     el("videoFormHeading").textContent = archive ? "Edit video archive" : "Add a video archive";
     message(el("videoFormMessage"), "");
     panel.classList.remove("hidden");
@@ -307,8 +307,8 @@
 
   el("addVideoBtn").addEventListener("click", () => {
     const isOpen = !panel.hidden && !editingArchive;
-    if (isOpen) hidePanel();
-    else showForm();
+    if (isOpen) hidePanel();else
+    showForm();
   });
   el("closeVideoPanel").addEventListener("click", hidePanel);
   el("videoSearch").addEventListener("input", renderFiles);
@@ -316,7 +316,7 @@
     if (player.getAttribute("src")) message(el("videoStatus"), "Video playback failed. Try opening the archive on Internet Archive.", true);
   });
 
-  form.addEventListener("submit", async event => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
     let id;
@@ -325,31 +325,31 @@
       if (!el("videoArchiveTitle").value.trim()) throw new Error("Enter a display name.");
       if (!editor) throw new Error("Sign in with an authorized editor account.");
       if (!managementReady) throw new Error("Apply the video archive management database migration first.");
-      if (archives.some(item => item !== editingArchive && item.archive_id.toLowerCase() === id.toLowerCase())) throw new Error("That archive is already in the list.");
+      if (archives.some((item) => item !== editingArchive && item.archive_id.toLowerCase() === id.toLowerCase())) throw new Error("That archive is already in the list.");
     } catch (error) {
       message(el("videoFormMessage"), error.message, true);
       return;
     }
     button.disabled = true;
-    try {
+    try {var _existingCategory$cat, _result$data2;
       if (!editingArchive || editingArchive.archive_id !== id) {
         message(el("videoFormMessage"), "Checking archive…");
         const available = await fetchFiles(id);
         if (!available.length) throw new Error("This archive does not contain MP4 videos.");
       }
       const typedCategory = el("videoArchiveCategory").value.trim() || defaultCategory;
-      const existingCategory = archives.find(item => (item.category?.trim() || defaultCategory).toLocaleLowerCase() === typedCategory.toLocaleLowerCase());
+      const existingCategory = archives.find((item) => {var _item$category;return (((_item$category = item.category) === null || _item$category === void 0 ? void 0 : _item$category.trim()) || defaultCategory).toLocaleLowerCase() === typedCategory.toLocaleLowerCase();});
       const archive = { archive_id: id, title: el("videoArchiveTitle").value.trim(),
-        category: existingCategory?.category?.trim() || (existingCategory ? defaultCategory : typedCategory) };
+        category: (existingCategory === null || existingCategory === void 0 || (_existingCategory$cat = existingCategory.category) === null || _existingCategory$cat === void 0 ? void 0 : _existingCategory$cat.trim()) || (existingCategory ? defaultCategory : typedCategory) };
       const previous = editingArchive;
-      const result = previous
-        ? await client.from("shared_video_archives").update(archive).eq("archive_id", previous.archive_id).select("archive_id")
-        : await client.from("shared_video_archives").insert(archive).select("archive_id");
+      const result = previous ?
+      await client.from("shared_video_archives").update(archive).eq("archive_id", previous.archive_id).select("archive_id") :
+      await client.from("shared_video_archives").insert(archive).select("archive_id");
       if (result.error) throw result.error;
-      if (!result.data?.length) throw new Error("The database did not confirm the change.");
+      if (!((_result$data2 = result.data) !== null && _result$data2 !== void 0 && _result$data2.length)) throw new Error("The database did not confirm the change.");
       if (previous) {
-        archives = archives.map(item => item === previous ? archive : item);
-        if (activeArchive?.archive_id === previous.archive_id) {
+        archives = archives.map((item) => item === previous ? archive : item);
+        if ((activeArchive === null || activeArchive === void 0 ? void 0 : activeArchive.archive_id) === previous.archive_id) {
           if (previous.archive_id === id) {
             activeArchive = archive;
             el("videoArchiveHeading").textContent = archive.title;
@@ -374,7 +374,7 @@
     }
   });
 
-  el("signInForm").addEventListener("submit", async event => {
+  el("signInForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = el("signInForm").querySelector("button");
     button.disabled = true;

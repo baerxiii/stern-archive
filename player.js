@@ -1,4 +1,4 @@
-const params = new URLSearchParams(window.location.search);
+var _document$getElementB;const params = new URLSearchParams(window.location.search);
 const archiveId = params.get("archiveId") || "";
 const title = params.get("title");
 
@@ -19,7 +19,7 @@ const archiveYear = (() => {
 
 console.log("archiveYear =", archiveYear);
 
-document.getElementById("backButton")?.addEventListener("click", () => {
+(_document$getElementB = document.getElementById("backButton")) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener("click", () => {
   if (history.length > 1) {
     history.back();
   } else {
@@ -111,7 +111,7 @@ function toLocalDateKey(date) {
 function formatEpisodeLabel(fileName) {
   const date = parseDateFromFileName(fileName, archiveYear);
   if (!date) {
-    return fileName.replace(/\.[^/.]+$/, "").replaceAll("_", " ");
+    return fileName.replace(/\.[^/.]+$/, "").split("_").join(" ");
   }
 
   return date.toLocaleDateString("en-US", {
@@ -198,7 +198,7 @@ function estimateSegmentSeconds(timeString, duration, showStartHour = 6, offsetM
   if (broadcastMins === null) return 0;
 
   const startMins = showStartHour * 60;
-  const adjustedMins = (broadcastMins - startMins) + Number(offsetMinutes || 0);
+  const adjustedMins = broadcastMins - startMins + Number(offsetMinutes || 0);
   const elapsedSeconds = Math.max(0, adjustedMins * 60);
 
   if (Number.isFinite(duration) && duration > 0) {
@@ -247,135 +247,135 @@ function findSegmentEntry(dateKey) {
   return null;
 }
 
-fetch(`https://archive.org/metadata/${archiveId}`)
-  .then(response => {
-    if (!response.ok) {
-      throw new Error(`Failed to load archive metadata: ${response.status}`);
-    }
-    return response.json();
-  })
-  .then(async data => {
-    await window.HistorySync.ready;
-    if (!mainPlayer) {
-      throw new Error("audioPlayer element is missing.");
-    }
+fetch(`https://archive.org/metadata/${archiveId}`).
+then((response) => {
+  if (!response.ok) {
+    throw new Error(`Failed to load archive metadata: ${response.status}`);
+  }
+  return response.json();
+}).
+then(async (data) => {var _document$querySelect;
+  await window.HistorySync.ready;
+  if (!mainPlayer) {
+    throw new Error("audioPlayer element is missing.");
+  }
 
-    if (archiveYear) {
-      segmentData = await loadSegmentFile(archiveYear);
-      console.log("Loaded segment file:", archiveYear, "entries:", Object.keys(segmentData).length);
-    }
+  if (archiveYear) {
+    segmentData = await loadSegmentFile(archiveYear);
+    console.log("Loaded segment file:", archiveYear, "entries:", Object.keys(segmentData).length);
+  }
 
-    const mp3s = (data.files || [])
-      .filter(file => typeof file?.name === "string" && file.name.toLowerCase().endsWith(".mp3"))
-      .sort((a, b) => {
-        const aDate = parseDateFromFileName(a.name, archiveYear)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-        const bDate = parseDateFromFileName(b.name, archiveYear)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-        return aDate - bDate || a.name.localeCompare(b.name);
-      });
+  const mp3s = (data.files || []).
+  filter((file) => typeof (file === null || file === void 0 ? void 0 : file.name) === "string" && file.name.toLowerCase().endsWith(".mp3")).
+  sort((a, b) => {var _parseDateFromFileNam, _parseDateFromFileNam2, _parseDateFromFileNam3, _parseDateFromFileNam4;
+    const aDate = (_parseDateFromFileNam = (_parseDateFromFileNam2 = parseDateFromFileName(a.name, archiveYear)) === null || _parseDateFromFileNam2 === void 0 ? void 0 : _parseDateFromFileNam2.getTime()) !== null && _parseDateFromFileNam !== void 0 ? _parseDateFromFileNam : Number.MAX_SAFE_INTEGER;
+    const bDate = (_parseDateFromFileNam3 = (_parseDateFromFileNam4 = parseDateFromFileName(b.name, archiveYear)) === null || _parseDateFromFileNam4 === void 0 ? void 0 : _parseDateFromFileNam4.getTime()) !== null && _parseDateFromFileNam3 !== void 0 ? _parseDateFromFileNam3 : Number.MAX_SAFE_INTEGER;
+    return aDate - bDate || a.name.localeCompare(b.name);
+  });
 
-    const controls = document.createElement("div");
-    controls.className = "transport-controls";
+  const controls = document.createElement("div");
+  controls.className = "transport-controls";
 
-    const prevButton = document.createElement("button");
-    prevButton.type = "button";
-    prevButton.textContent = "◀ Prev";
-    prevButton.className = "transport-btn";
+  const prevButton = document.createElement("button");
+  prevButton.type = "button";
+  prevButton.textContent = "◀ Prev";
+  prevButton.className = "transport-btn";
 
-    const nextButton = document.createElement("button");
-    nextButton.type = "button";
-    nextButton.textContent = "Next ▶";
-    nextButton.className = "transport-btn";
+  const nextButton = document.createElement("button");
+  nextButton.type = "button";
+  nextButton.textContent = "Next ▶";
+  nextButton.className = "transport-btn";
 
-    const timeDisplay = document.createElement("div");
-    timeDisplay.className = "time-display";
-    timeDisplay.textContent = "0:00 / 0:00";
+  const timeDisplay = document.createElement("div");
+  timeDisplay.className = "time-display";
+  timeDisplay.textContent = "0:00 / 0:00";
 
-    controls.appendChild(prevButton);
-    controls.appendChild(nextButton);
-    controls.appendChild(timeDisplay);
+  controls.appendChild(prevButton);
+  controls.appendChild(nextButton);
+  controls.appendChild(timeDisplay);
 
-    document.querySelector(".sticky-player")?.appendChild(controls);
+  (_document$querySelect = document.querySelector(".sticky-player")) === null || _document$querySelect === void 0 || _document$querySelect.appendChild(controls);
 
-    const archiveEpisodes = document.getElementById("archiveEpisodes");
+  const archiveEpisodes = document.getElementById("archiveEpisodes");
 
-    const search = document.createElement("input");
-    search.type = "text";
-    search.placeholder = "Search episodes...";
-    search.setAttribute("aria-label", "Search episodes");
-    search.className = "episode-search";
-    archiveEpisodes.appendChild(search);
+  const search = document.createElement("input");
+  search.type = "text";
+  search.placeholder = "Search episodes...";
+  search.setAttribute("aria-label", "Search episodes");
+  search.className = "episode-search";
+  archiveEpisodes.appendChild(search);
 
-    const episodeList = document.createElement("div");
-    episodeList.className = "episode-list";
-    archiveEpisodes.appendChild(episodeList);
+  const episodeList = document.createElement("div");
+  episodeList.className = "episode-list";
+  archiveEpisodes.appendChild(episodeList);
 
-    const showNotes = document.createElement("div");
-    showNotes.id = "showNotes";
-    showNotes.className = "show-notes";
-    episodeList.parentElement.insertBefore(showNotes, episodeList);
+  const showNotes = document.createElement("div");
+  showNotes.id = "showNotes";
+  showNotes.className = "show-notes";
+  episodeList.parentElement.insertBefore(showNotes, episodeList);
 
-    let currentIndex = -1;
-    let currentFileName = "";
+  let currentIndex = -1;
+  let currentFileName = "";
 
-    function updateSegmentTimeHints() {
-      const duration = Number(mainPlayer.duration) || 0;
-      showNotes.querySelectorAll(".segment-jump").forEach(btn => {
-        const rawTime = btn.dataset.time || "";
-        const estSec = estimateSegmentSeconds(rawTime, duration, 6, segmentOffsetMinutes);
-        const hintEl = btn.querySelector(".segment-offset-time");
-        if (hintEl && rawTime) {
-          hintEl.textContent = `(~${formatTime(estSec)})`;
-        }
-      });
-    }
-
-    function highlightActiveSegment() {
-      if (!showNotes || !mainPlayer) return;
-      const buttons = [...showNotes.querySelectorAll(".segment-jump")];
-      if (!buttons.length) return;
-
-      const currentTime = Number(mainPlayer.currentTime) || 0;
-      const duration = Number(mainPlayer.duration) || 0;
-
-      let activeButton = null;
-      for (const btn of buttons) {
-        const segStart = estimateSegmentSeconds(btn.dataset.time, duration, 6, segmentOffsetMinutes);
-        if (segStart <= currentTime) {
-          activeButton = btn;
-        } else {
-          break;
-        }
+  function updateSegmentTimeHints() {
+    const duration = Number(mainPlayer.duration) || 0;
+    showNotes.querySelectorAll(".segment-jump").forEach((btn) => {
+      const rawTime = btn.dataset.time || "";
+      const estSec = estimateSegmentSeconds(rawTime, duration, 6, segmentOffsetMinutes);
+      const hintEl = btn.querySelector(".segment-offset-time");
+      if (hintEl && rawTime) {
+        hintEl.textContent = `(~${formatTime(estSec)})`;
       }
+    });
+  }
 
-      buttons.forEach(btn => btn.classList.toggle("is-active", btn === activeButton));
+  function highlightActiveSegment() {
+    if (!showNotes || !mainPlayer) return;
+    const buttons = [...showNotes.querySelectorAll(".segment-jump")];
+    if (!buttons.length) return;
+
+    const currentTime = Number(mainPlayer.currentTime) || 0;
+    const duration = Number(mainPlayer.duration) || 0;
+
+    let activeButton = null;
+    for (const btn of buttons) {
+      const segStart = estimateSegmentSeconds(btn.dataset.time, duration, 6, segmentOffsetMinutes);
+      if (segStart <= currentTime) {
+        activeButton = btn;
+      } else {
+        break;
+      }
     }
 
-    function setSegmentOffset(newOffset) {
-      segmentOffsetMinutes = Number(newOffset) || 0;
-      if (currentFileName) {
-        saveOffset(currentFileName, segmentOffsetMinutes);
-      }
+    buttons.forEach((btn) => btn.classList.toggle("is-active", btn === activeButton));
+  }
 
-      const input = showNotes.querySelector("#segmentOffsetInput");
-      if (input) {
-        input.value = String(segmentOffsetMinutes);
-      }
-
-      updateSegmentTimeHints();
-      highlightActiveSegment();
+  function setSegmentOffset(newOffset) {
+    segmentOffsetMinutes = Number(newOffset) || 0;
+    if (currentFileName) {
+      saveOffset(currentFileName, segmentOffsetMinutes);
     }
 
-    function renderSegments(fileName) {
-      currentFileName = fileName || "";
-      segmentOffsetMinutes = loadSavedOffset(currentFileName);
+    const input = showNotes.querySelector("#segmentOffsetInput");
+    if (input) {
+      input.value = String(segmentOffsetMinutes);
+    }
 
-      const date = parseDateFromFileName(fileName, archiveYear);
-      if (!showNotes) return;
+    updateSegmentTimeHints();
+    highlightActiveSegment();
+  }
 
-      const dateKey = toLocalDateKey(date);
-      const entry = findSegmentEntry(dateKey);
+  function renderSegments(fileName) {
+    currentFileName = fileName || "";
+    segmentOffsetMinutes = loadSavedOffset(currentFileName);
 
-      const offsetBarHtml = `
+    const date = parseDateFromFileName(fileName, archiveYear);
+    if (!showNotes) return;
+
+    const dateKey = toLocalDateKey(date);
+    const entry = findSegmentEntry(dateKey);
+
+    const offsetBarHtml = `
         <div class="segment-offset-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:0.9rem;">
           <label for="segmentOffsetInput"><strong>Time Offset (min):</strong></label>
           <button type="button" class="offset-nudge" data-delta="-5">-5m</button>
@@ -393,32 +393,32 @@ fetch(`https://archive.org/metadata/${archiveId}`)
         </div>
       `;
 
-      if (!entry || !Array.isArray(entry.segments) || entry.segments.length === 0) {
-        showNotes.innerHTML = `
+    if (!entry || !Array.isArray(entry.segments) || entry.segments.length === 0) {
+      showNotes.innerHTML = `
           <div class="card">
             <h3>📖 Topics Discussed</h3>
             ${offsetBarHtml}
             <p>No segment data available for this episode.</p>
           </div>
         `;
-        return;
-      }
+      return;
+    }
 
-      const duration = Number(mainPlayer.duration) || 0;
+    const duration = Number(mainPlayer.duration) || 0;
 
-      showNotes.innerHTML = `
+    showNotes.innerHTML = `
         <div class="card">
           <h3>📖 Topics Discussed</h3>
           ${offsetBarHtml}
           <ul class="segment-list">
-            ${entry.segments
-              .map((segment, idx) => {
-                const rawTime = segment.time || "";
-                const estSec = estimateSegmentSeconds(rawTime, duration, 6, segmentOffsetMinutes);
-                const labelTime = rawTime ? `${rawTime} ` : "";
-                const hintTime = rawTime ? `<span class="segment-offset-time">(~${formatTime(estSec)})</span>` : "";
+            ${entry.segments.
+    map((segment, idx) => {
+      const rawTime = segment.time || "";
+      const estSec = estimateSegmentSeconds(rawTime, duration, 6, segmentOffsetMinutes);
+      const labelTime = rawTime ? `${rawTime} ` : "";
+      const hintTime = rawTime ? `<span class="segment-offset-time">(~${formatTime(estSec)})</span>` : "";
 
-                return `
+      return `
                   <li>
                     <button
                       type="button"
@@ -430,261 +430,261 @@ fetch(`https://archive.org/metadata/${archiveId}`)
                     </button>
                   </li>
                 `;
-              })
-              .join("")}
+    }).
+    join("")}
           </ul>
         </div>
       `;
 
+    highlightActiveSegment();
+  }
+
+  showNotes.addEventListener("click", (event) => {
+    const nudgeBtn = event.target.closest(".offset-nudge");
+    if (nudgeBtn) {
+      const delta = Number(nudgeBtn.dataset.delta) || 0;
+      setSegmentOffset(segmentOffsetMinutes + delta);
+      return;
+    }
+
+    const resetBtn = event.target.closest(".offset-reset");
+    if (resetBtn) {
+      setSegmentOffset(0);
+      return;
+    }
+
+    const jumpBtn = event.target.closest(".segment-jump");
+    if (!jumpBtn || !mainPlayer) return;
+
+    const seekTo = estimateSegmentSeconds(
+      jumpBtn.dataset.time,
+      mainPlayer.duration || 0,
+      6,
+      segmentOffsetMinutes
+    );
+
+    const applySeek = () => {
+      mainPlayer.currentTime = seekTo;
       highlightActiveSegment();
+      mainPlayer.play().catch(() => {});
+    };
+
+    if (mainPlayer.readyState >= 1) {
+      applySeek();
+    } else {
+      mainPlayer.addEventListener("loadedmetadata", applySeek, { once: true });
     }
-
-    showNotes.addEventListener("click", event => {
-      const nudgeBtn = event.target.closest(".offset-nudge");
-      if (nudgeBtn) {
-        const delta = Number(nudgeBtn.dataset.delta) || 0;
-        setSegmentOffset(segmentOffsetMinutes + delta);
-        return;
-      }
-
-      const resetBtn = event.target.closest(".offset-reset");
-      if (resetBtn) {
-        setSegmentOffset(0);
-        return;
-      }
-
-      const jumpBtn = event.target.closest(".segment-jump");
-      if (!jumpBtn || !mainPlayer) return;
-
-      const seekTo = estimateSegmentSeconds(
-        jumpBtn.dataset.time,
-        mainPlayer.duration || 0,
-        6,
-        segmentOffsetMinutes
-      );
-
-      const applySeek = () => {
-        mainPlayer.currentTime = seekTo;
-        highlightActiveSegment();
-        mainPlayer.play().catch(() => {});
-      };
-
-      if (mainPlayer.readyState >= 1) {
-        applySeek();
-      } else {
-        mainPlayer.addEventListener("loadedmetadata", applySeek, { once: true });
-      }
-    });
-
-    showNotes.addEventListener("change", event => {
-      if (event.target?.id === "segmentOffsetInput") {
-        setSegmentOffset(Number(event.target.value) || 0);
-      }
-    });
-
-    function updateTimeDisplay() {
-      const current = Number(mainPlayer.currentTime) || 0;
-      const duration = Number(mainPlayer.duration) || 0;
-      timeDisplay.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
-    }
-
-    function saveCurrentEpisode(file, audioUrl) {
-      const displayName = formatEpisodeLabel(file.name);
-      try {
-        localStorage.setItem(
-          "currentEpisode",
-          JSON.stringify({
-            archiveId,
-            fileName: file.name,
-            displayName,
-            audioUrl,
-            archiveTitle: title || "Stern Archive"
-          })
-        );
-      } catch (error) {
-        console.error("Could not save the last archive episode", error);
-        const statusEl = document.querySelector(".playback-status");
-        if (statusEl) {
-          statusEl.textContent = "Could not save the last archive episode. Check your browser storage.";
-        }
-      }
-    }
-
-    function loadEpisode(file, { autoplay = true } = {}) {
-      if (!file) return;
-
-      currentIndex = mp3s.findIndex(item => item.name === file.name);
-      const audioUrl = `https://archive.org/download/${archiveId}/${encodeURIComponent(file.name)}`;
-      const displayName = formatEpisodeLabel(file.name);
-      renderSegments(file.name);
-
-      if (nowPlaying) {
-        nowPlaying.textContent = displayName;
-      }
-      saveCurrentEpisode(file, audioUrl);
-
-      prevButton.disabled = currentIndex <= 0;
-      nextButton.disabled = currentIndex >= mp3s.length - 1;
-
-      playback.load(
-        {
-          type: "archive",
-          collectionId: archiveId,
-          trackId: file.name,
-          collectionTitle: title || "Stern Archive",
-          title: displayName,
-          audioUrl
-        },
-        autoplay
-      );
-    }
-
-    function goToEpisode(offset) {
-      if (currentIndex < 0) {
-        if (mp3s.length) {
-          loadEpisode(mp3s[0]);
-        }
-        return;
-      }
-
-      const nextIndex = currentIndex + offset;
-      if (nextIndex >= 0 && nextIndex < mp3s.length) {
-        loadEpisode(mp3s[nextIndex]);
-      }
-    }
-
-    prevButton.addEventListener("click", () => goToEpisode(-1));
-    nextButton.addEventListener("click", () => goToEpisode(1));
-
-    mainPlayer.addEventListener("loadedmetadata", () => {
-      updateTimeDisplay();
-      updateSegmentTimeHints();
-      highlightActiveSegment();
-    });
-
-    mainPlayer.addEventListener("timeupdate", () => {
-      updateTimeDisplay();
-      highlightActiveSegment();
-    });
-
-    mainPlayer.addEventListener("ended", () => {
-      if (currentIndex >= 0 && currentIndex < mp3s.length - 1) {
-        loadEpisode(mp3s[currentIndex + 1]);
-      }
-    });
-
-    function renderEpisodes(filter = "") {
-      episodeList.innerHTML = "";
-
-      const grouped = {};
-      const normalizedFilter = filter.trim().toLowerCase();
-
-      mp3s
-        .filter(file => file.name.toLowerCase().includes(normalizedFilter))
-        .forEach(file => {
-          const monthInfo = getMonthKey(file.name);
-          const monthKey = monthInfo ? monthInfo.monthLabel : "Unsorted";
-          const displayName = monthInfo ? monthInfo.dayLabel : file.name.replace(/\.[^/.]+$/, "");
-
-          if (!grouped[monthKey]) {
-            grouped[monthKey] = [];
-          }
-
-          grouped[monthKey].push({
-            file,
-            displayName,
-            date: monthInfo ? monthInfo.date : new Date(0)
-          });
-        });
-
-      if (Object.keys(grouped).length === 0) {
-        episodeList.innerHTML = `<p class="empty-state-text">No episodes found.</p>`;
-        return;
-      }
-
-      const monthEntries = Object.entries(grouped).sort(([a], [b]) => {
-        const aTime = new Date(a).getTime();
-        const bTime = new Date(b).getTime();
-        if (a === "Unsorted") return 1;
-        if (b === "Unsorted") return -1;
-        return aTime - bTime;
-      });
-
-      monthEntries.forEach(([month, entries], index) => {
-        const group = document.createElement("details");
-        group.className = "month-group";
-        group.open = index === 0;
-
-        const summary = document.createElement("summary");
-        summary.className = "month-summary";
-        summary.innerHTML = `<span>📅 ${month}</span><span class="month-count">${entries.length}</span>`;
-
-        const list = document.createElement("div");
-        list.className = "month-list";
-
-        entries
-          .sort((a, b) => a.date - b.date)
-          .forEach(item => {
-            const card = document.createElement("button");
-            card.type = "button";
-            card.className = "episode-card";
-            card.textContent = item.displayName;
-            card.addEventListener("click", () => loadEpisode(item.file));
-            list.appendChild(card);
-          });
-
-        group.appendChild(summary);
-        group.appendChild(list);
-        episodeList.appendChild(group);
-      });
-    }
-
-    search.addEventListener("input", event => {
-      renderEpisodes(event.target.value);
-    });
-
-    renderEpisodes();
-
-    const lastSaved = ListeningHistory.read()
-      .filter(item => item.type === "archive" && item.collectionId === archiveId)
-      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
-    const lastEpisode = lastSaved
-      ? { archiveId, fileName: lastSaved.trackId, displayName: lastSaved.title }
-      : (!window.HistorySync.user && !ListeningHistory.readAll().length
-        ? JSON.parse(localStorage.getItem("currentEpisode") || "null") : null);
-    const requestedFile = params.get("file");
-
-    if (requestedFile) {
-      const file = mp3s.find(item => item.name === requestedFile);
-      if (file) loadEpisode(file, { autoplay: false });
-      else if (nowPlaying) nowPlaying.textContent = "This episode is no longer available in the archive.";
-    } else if (lastEpisode && lastEpisode.archiveId === archiveId) {
-      const resumeButton = document.createElement("button");
-      resumeButton.textContent = "Resume last episode";
-      resumeButton.className = "resume-btn";
-
-      resumeButton.addEventListener("click", () => {
-        const file = mp3s.find(item => item.name === lastEpisode.fileName);
-        if (file) {
-          loadEpisode(file);
-        }
-      });
-
-      archiveEpisodes.insertBefore(resumeButton, search);
-      if (nowPlaying) {
-        nowPlaying.textContent = `Resume: ${lastEpisode.displayName || lastEpisode.fileName}`;
-      }
-
-      const file = mp3s.find(item => item.name === lastEpisode.fileName);
-      if (file) {
-        loadEpisode(file, { autoplay: false });
-      }
-    }
-  })
-  .catch(error => {
-    console.error(error);
-    const errorMessage = document.createElement("p");
-    errorMessage.className = "player-error";
-    errorMessage.textContent = "Error loading archive.";
-    document.getElementById("archiveEpisodes").appendChild(errorMessage);
   });
+
+  showNotes.addEventListener("change", (event) => {var _event$target;
+    if (((_event$target = event.target) === null || _event$target === void 0 ? void 0 : _event$target.id) === "segmentOffsetInput") {
+      setSegmentOffset(Number(event.target.value) || 0);
+    }
+  });
+
+  function updateTimeDisplay() {
+    const current = Number(mainPlayer.currentTime) || 0;
+    const duration = Number(mainPlayer.duration) || 0;
+    timeDisplay.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+  }
+
+  function saveCurrentEpisode(file, audioUrl) {
+    const displayName = formatEpisodeLabel(file.name);
+    try {
+      localStorage.setItem(
+        "currentEpisode",
+        JSON.stringify({
+          archiveId,
+          fileName: file.name,
+          displayName,
+          audioUrl,
+          archiveTitle: title || "Stern Archive"
+        })
+      );
+    } catch (error) {
+      console.error("Could not save the last archive episode", error);
+      const statusEl = document.querySelector(".playback-status");
+      if (statusEl) {
+        statusEl.textContent = "Could not save the last archive episode. Check your browser storage.";
+      }
+    }
+  }
+
+  function loadEpisode(file, { autoplay = true } = {}) {
+    if (!file) return;
+
+    currentIndex = mp3s.findIndex((item) => item.name === file.name);
+    const audioUrl = `https://archive.org/download/${archiveId}/${encodeURIComponent(file.name)}`;
+    const displayName = formatEpisodeLabel(file.name);
+    renderSegments(file.name);
+
+    if (nowPlaying) {
+      nowPlaying.textContent = displayName;
+    }
+    saveCurrentEpisode(file, audioUrl);
+
+    prevButton.disabled = currentIndex <= 0;
+    nextButton.disabled = currentIndex >= mp3s.length - 1;
+
+    playback.load(
+      {
+        type: "archive",
+        collectionId: archiveId,
+        trackId: file.name,
+        collectionTitle: title || "Stern Archive",
+        title: displayName,
+        audioUrl
+      },
+      autoplay
+    );
+  }
+
+  function goToEpisode(offset) {
+    if (currentIndex < 0) {
+      if (mp3s.length) {
+        loadEpisode(mp3s[0]);
+      }
+      return;
+    }
+
+    const nextIndex = currentIndex + offset;
+    if (nextIndex >= 0 && nextIndex < mp3s.length) {
+      loadEpisode(mp3s[nextIndex]);
+    }
+  }
+
+  prevButton.addEventListener("click", () => goToEpisode(-1));
+  nextButton.addEventListener("click", () => goToEpisode(1));
+
+  mainPlayer.addEventListener("loadedmetadata", () => {
+    updateTimeDisplay();
+    updateSegmentTimeHints();
+    highlightActiveSegment();
+  });
+
+  mainPlayer.addEventListener("timeupdate", () => {
+    updateTimeDisplay();
+    highlightActiveSegment();
+  });
+
+  mainPlayer.addEventListener("ended", () => {
+    if (currentIndex >= 0 && currentIndex < mp3s.length - 1) {
+      loadEpisode(mp3s[currentIndex + 1]);
+    }
+  });
+
+  function renderEpisodes(filter = "") {
+    episodeList.innerHTML = "";
+
+    const grouped = {};
+    const normalizedFilter = filter.trim().toLowerCase();
+
+    mp3s.
+    filter((file) => file.name.toLowerCase().includes(normalizedFilter)).
+    forEach((file) => {
+      const monthInfo = getMonthKey(file.name);
+      const monthKey = monthInfo ? monthInfo.monthLabel : "Unsorted";
+      const displayName = monthInfo ? monthInfo.dayLabel : file.name.replace(/\.[^/.]+$/, "");
+
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = [];
+      }
+
+      grouped[monthKey].push({
+        file,
+        displayName,
+        date: monthInfo ? monthInfo.date : new Date(0)
+      });
+    });
+
+    if (Object.keys(grouped).length === 0) {
+      episodeList.innerHTML = `<p class="empty-state-text">No episodes found.</p>`;
+      return;
+    }
+
+    const monthEntries = Object.entries(grouped).sort(([a], [b]) => {
+      const aTime = new Date(a).getTime();
+      const bTime = new Date(b).getTime();
+      if (a === "Unsorted") return 1;
+      if (b === "Unsorted") return -1;
+      return aTime - bTime;
+    });
+
+    monthEntries.forEach(([month, entries], index) => {
+      const group = document.createElement("details");
+      group.className = "month-group";
+      group.open = index === 0;
+
+      const summary = document.createElement("summary");
+      summary.className = "month-summary";
+      summary.innerHTML = `<span>📅 ${month}</span><span class="month-count">${entries.length}</span>`;
+
+      const list = document.createElement("div");
+      list.className = "month-list";
+
+      entries.
+      sort((a, b) => a.date - b.date).
+      forEach((item) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "episode-card";
+        card.textContent = item.displayName;
+        card.addEventListener("click", () => loadEpisode(item.file));
+        list.appendChild(card);
+      });
+
+      group.appendChild(summary);
+      group.appendChild(list);
+      episodeList.appendChild(group);
+    });
+  }
+
+  search.addEventListener("input", (event) => {
+    renderEpisodes(event.target.value);
+  });
+
+  renderEpisodes();
+
+  const lastSaved = ListeningHistory.read().
+  filter((item) => item.type === "archive" && item.collectionId === archiveId).
+  sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  const lastEpisode = lastSaved ?
+  { archiveId, fileName: lastSaved.trackId, displayName: lastSaved.title } :
+  !window.HistorySync.user && !ListeningHistory.readAll().length ?
+  JSON.parse(localStorage.getItem("currentEpisode") || "null") : null;
+  const requestedFile = params.get("file");
+
+  if (requestedFile) {
+    const file = mp3s.find((item) => item.name === requestedFile);
+    if (file) loadEpisode(file, { autoplay: false });else
+    if (nowPlaying) nowPlaying.textContent = "This episode is no longer available in the archive.";
+  } else if (lastEpisode && lastEpisode.archiveId === archiveId) {
+    const resumeButton = document.createElement("button");
+    resumeButton.textContent = "Resume last episode";
+    resumeButton.className = "resume-btn";
+
+    resumeButton.addEventListener("click", () => {
+      const file = mp3s.find((item) => item.name === lastEpisode.fileName);
+      if (file) {
+        loadEpisode(file);
+      }
+    });
+
+    archiveEpisodes.insertBefore(resumeButton, search);
+    if (nowPlaying) {
+      nowPlaying.textContent = `Resume: ${lastEpisode.displayName || lastEpisode.fileName}`;
+    }
+
+    const file = mp3s.find((item) => item.name === lastEpisode.fileName);
+    if (file) {
+      loadEpisode(file, { autoplay: false });
+    }
+  }
+}).
+catch((error) => {
+  console.error(error);
+  const errorMessage = document.createElement("p");
+  errorMessage.className = "player-error";
+  errorMessage.textContent = "Error loading archive.";
+  document.getElementById("archiveEpisodes").appendChild(errorMessage);
+});

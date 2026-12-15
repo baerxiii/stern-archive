@@ -274,6 +274,7 @@ a:hover {
 
 .vinyl {
   position: absolute;
+  width: 200px;
   width: clamp(180px, 22vw, 250px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -1597,4 +1598,11 @@ body {
   @media (prefers-reduced-motion: reduce) {
     .explore-card { transition: none; }
   }
+}
+
+/* iOS 12 fallbacks: no aspect-ratio, clamp() or flex/grid gap support */
+@supports not (aspect-ratio: 1) {
+  .vinyl { height: 200px; }
+  .vinyl-front::after { height: 40px; }
+  .video-frame { height: 56vw; max-height: 480px; }
 }

@@ -14,7 +14,7 @@
   }
 
   function read() {
-    return readAll().filter(entry => !entry.deleted);
+    return readAll().filter((entry) => !entry.deleted);
   }
 
   function write(entries) {
@@ -45,24 +45,24 @@
   }
 
   function find(item) {
-    const entry = readAll().find(entry => entry.id === idFor(item));
-    return entry?.deleted ? { ...entry, completed: true } : entry;
+    const entry = readAll().find((entry) => entry.id === idFor(item));
+    return entry !== null && entry !== void 0 && entry.deleted ? { ...entry, completed: true } : entry;
   }
 
   function save(item, position, duration, completed = false) {
     const entries = readAll();
     const id = idFor(item);
-    const previous = entries.find(existing => existing.id === id);
+    const previous = entries.find((existing) => existing.id === id);
     const entry = {
       ...item, id, position: Math.max(0, position),
       duration: Number.isFinite(duration) && duration > 0 ? duration : null,
-      completed, updatedAt: Math.max(Date.now(), (previous?.updatedAt || 0) + 1)
+      completed, updatedAt: Math.max(Date.now(), ((previous === null || previous === void 0 ? void 0 : previous.updatedAt) || 0) + 1)
     };
-    write([entry, ...entries.filter(existing => existing.id !== id)]);
+    write([entry, ...entries.filter((existing) => existing.id !== id)]);
   }
 
   function merge(entries) {
-    const byId = new Map(readAll().map(entry => [entry.id, entry]));
+    const byId = new Map(readAll().map((entry) => [entry.id, entry]));
     for (const entry of entries) {
       const existing = byId.get(entry.id);
       if (!existing || entry.updatedAt >= existing.updatedAt) byId.set(entry.id, entry);
@@ -87,7 +87,7 @@
 
   function clear() {
     const timestamp = Date.now();
-    write(readAll().map(entry => ({
+    write(readAll().map((entry) => ({
       id: entry.id, deleted: true, updatedAt: Math.max(timestamp, entry.updatedAt + 1)
     })));
   }
@@ -100,8 +100,8 @@
     if (item.type === "audiobook") {
       try {
         const old = JSON.parse(localStorage.getItem("currentAudiobook") || "null");
-        if (old && old.identifier === item.collectionId &&
-            (old.audioUrl === item.audioUrl || old.audioUrl === `https://archive.org/download/${item.collectionId}/${item.trackId}`)) {
+        if (old && old.identifier === item.collectionId && (
+        old.audioUrl === item.audioUrl || old.audioUrl === `https://archive.org/download/${item.collectionId}/${item.trackId}`)) {
           return Number(old.position) || 0;
         }
       } catch (error) {
@@ -127,13 +127,13 @@
     audio.insertAdjacentElement("afterend", controls);
     controls.insertAdjacentElement("afterend", status);
 
-    controls.querySelectorAll("[data-skip]").forEach(button => {
+    controls.querySelectorAll("[data-skip]").forEach((button) => {
       button.addEventListener("click", () => {
         if (!current || !Number.isFinite(audio.duration)) return;
         audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + Number(button.dataset.skip)));
       });
     });
-    controls.querySelector("select").addEventListener("change", event => {
+    controls.querySelector("select").addEventListener("change", (event) => {
       audio.playbackRate = Number(event.target.value);
     });
 
@@ -149,7 +149,7 @@
       }
     }
 
-    audio.addEventListener("play", () => { started = true; flush(); });
+    audio.addEventListener("play", () => {started = true;flush();});
     audio.addEventListener("timeupdate", () => {
       if (Date.now() - lastSave >= 5000) flush(audio.ended);
     });
@@ -173,7 +173,7 @@
       let position = 0;
       try {
         const saved = find(item);
-        position = saved ? (saved.completed ? 0 : saved.position) : legacyPosition(item);
+        position = saved ? saved.completed ? 0 : saved.position : legacyPosition(item);
       } catch (error) {
         status.textContent = "Could not read your listening history. Check your browser storage.";
       }
@@ -189,7 +189,7 @@
       audio.src = item.audioUrl;
       if (autoplay) {
         const request = audio.play();
-        if (request) request.catch(error => {
+        if (request) request.catch((error) => {
           console.error("Playback could not start", error);
           status.textContent = "Press play to start listening.";
         });
@@ -201,5 +201,5 @@
 
   window.ListeningHistory = { read, readAll, merge, useAccount, importGuest, clear,
     find, save, idFor, urlFor, attach, key: KEY,
-    get activeKey() { return activeKey; } };
+    get activeKey() {return activeKey;} };
 })();

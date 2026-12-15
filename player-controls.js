@@ -1,6 +1,6 @@
 (() => {
   const audio = document.getElementById("audioPlayer");
-  const container = audio?.closest(".player-container");
+  const container = audio === null || audio === void 0 ? void 0 : audio.closest(".player-container");
   if (!audio || !container) return;
 
   const controls = document.createElement("section");
@@ -52,9 +52,9 @@
     const hours = Math.floor(whole / 3600);
     const minutes = Math.floor(whole / 60) % 60;
     const remainder = String(whole % 60).padStart(2, "0");
-    return hours
-      ? `${hours}:${String(minutes).padStart(2, "0")}:${remainder}`
-      : `${minutes}:${remainder}`;
+    return hours ?
+    `${hours}:${String(minutes).padStart(2, "0")}:${remainder}` :
+    `${minutes}:${remainder}`;
   }
 
   function updateRange(range, percentage) {
@@ -68,7 +68,7 @@
     seek.value = hasDuration ? String(Math.min(audio.currentTime, audio.duration)) : "0";
     currentTime.textContent = formatTime(audio.currentTime);
     durationTime.textContent = formatTime(audio.duration);
-    updateRange(seek, hasDuration ? (audio.currentTime / audio.duration) * 100 : 0);
+    updateRange(seek, hasDuration ? audio.currentTime / audio.duration * 100 : 0);
   }
 
   function updatePlaybackState() {
@@ -81,13 +81,13 @@
 
   playButton.addEventListener("click", () => {
     if (audio.paused) {
-      audio.play().catch(error => console.error("Playback could not start", error));
+      audio.play().catch((error) => console.error("Playback could not start", error));
     } else {
       audio.pause();
     }
   });
 
-  controls.querySelectorAll("[data-skip]").forEach(button => {
+  controls.querySelectorAll("[data-skip]").forEach((button) => {
     button.addEventListener("click", () => {
       if (!Number.isFinite(audio.duration)) return;
       audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + Number(button.dataset.skip)));
@@ -97,7 +97,7 @@
   seek.addEventListener("input", () => {
     const previewTime = Number(seek.value);
     currentTime.textContent = formatTime(previewTime);
-    updateRange(seek, audio.duration > 0 ? (previewTime / audio.duration) * 100 : 0);
+    updateRange(seek, audio.duration > 0 ? previewTime / audio.duration * 100 : 0);
   });
   seek.addEventListener("change", () => {
     if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value);
@@ -110,11 +110,11 @@
     updateRange(volume, audio.volume * 100);
   });
 
-  ["loadedmetadata", "durationchange", "timeupdate", "seeked"].forEach(eventName =>
-    audio.addEventListener(eventName, updateProgress)
+  ["loadedmetadata", "durationchange", "timeupdate", "seeked"].forEach((eventName) =>
+  audio.addEventListener(eventName, updateProgress)
   );
-  ["play", "pause", "ended"].forEach(eventName =>
-    audio.addEventListener(eventName, updatePlaybackState)
+  ["play", "pause", "ended"].forEach((eventName) =>
+  audio.addEventListener(eventName, updatePlaybackState)
   );
 
   updateProgress();

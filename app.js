@@ -2,9 +2,9 @@
   const CUSTOM_LIBRARY_KEY = "sternArchiveCustomLibrary";
   const DEFAULT_CATEGORY = "Stern Show";
   const config = window.STERN_ARCHIVE_CONFIG || {};
-  const client = window.supabase && config.supabaseUrl && config.supabaseAnonKey
-    ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey)
-    : null;
+  const client = window.supabase && config.supabaseUrl && config.supabaseAnonKey ?
+  window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) :
+  null;
   const library = document.getElementById("library");
   const message = document.getElementById("libraryMessage");
   const formMessage = document.getElementById("archiveMessage");
@@ -25,7 +25,7 @@
   function localEntries() {
     const data = JSON.parse(localStorage.getItem(CUSTOM_LIBRARY_KEY) || "[]");
     if (!Array.isArray(data)) throw new Error("Invalid local library data.");
-    return data.map(item => ({ ...item, category: item.category || DEFAULT_CATEGORY, source: "local" }));
+    return data.map((item) => ({ ...item, category: item.category || DEFAULT_CATEGORY, source: "local" }));
   }
 
   function normalizeArchiveId(value) {
@@ -34,21 +34,21 @@
     return (match ? match[1] : cleaned).replace(/[?#].*$/, "").trim();
   }
 
-  function categoryOf(item) {
-    return item.category?.trim() || DEFAULT_CATEGORY;
+  function categoryOf(item) {var _item$category;
+    return ((_item$category = item.category) === null || _item$category === void 0 ? void 0 : _item$category.trim()) || DEFAULT_CATEGORY;
   }
 
   function render() {
     const filter = search.value.trim().toLowerCase();
     const grouped = new Map();
-    entries.filter(item => [item.title, item.year, item.archiveId, categoryOf(item)]
-      .some(value => String(value || "").toLowerCase().includes(filter)))
-      .forEach(item => {
-        const category = categoryOf(item);
-        const key = category.toLocaleLowerCase();
-        if (!grouped.has(key)) grouped.set(key, { name: category, items: [] });
-        grouped.get(key).items.push(item);
-      });
+    entries.filter((item) => [item.title, item.year, item.archiveId, categoryOf(item)].
+    some((value) => String(value || "").toLowerCase().includes(filter))).
+    forEach((item) => {
+      const category = categoryOf(item);
+      const key = category.toLocaleLowerCase();
+      if (!grouped.has(key)) grouped.set(key, { name: category, items: [] });
+      grouped.get(key).items.push(item);
+    });
 
     library.replaceChildren();
     if (!grouped.size) {
@@ -59,15 +59,15 @@
       return;
     }
 
-    [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(group => {
+    [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach((group) => {
       const key = group.name.toLocaleLowerCase();
       const details = document.createElement("details");
       details.className = "archive-category";
       details.open = Boolean(filter) || openCategories.has(key);
       details.addEventListener("toggle", () => {
         if (filter) return;
-        if (details.open) openCategories.add(key);
-        else openCategories.delete(key);
+        if (details.open) openCategories.add(key);else
+        openCategories.delete(key);
       });
       const summary = document.createElement("summary");
       const title = document.createElement("span");
@@ -80,9 +80,9 @@
       details.appendChild(summary);
       const list = document.createElement("div");
       list.className = "archive-category-list";
-      group.items.sort((a, b) => {
-        const yearA = String(a.year ?? "").trim();
-        const yearB = String(b.year ?? "").trim();
+      group.items.sort((a, b) => {var _a$year, _b$year;
+        const yearA = String((_a$year = a.year) !== null && _a$year !== void 0 ? _a$year : "").trim();
+        const yearB = String((_b$year = b.year) !== null && _b$year !== void 0 ? _b$year : "").trim();
         if (!yearA || !yearB) {
           if (yearA !== yearB) return yearA ? -1 : 1;
         } else {
@@ -91,7 +91,7 @@
         }
         return String(a.title || a.archiveId || "").localeCompare(String(b.title || b.archiveId || ""));
       });
-      group.items.forEach(item => {
+      group.items.forEach((item) => {
         const row = document.createElement("div");
         row.className = "archive-row";
         const copy = document.createElement("div");
@@ -132,7 +132,7 @@
 
     const categories = document.getElementById("archiveCategories");
     categories.replaceChildren();
-    [...new Set(entries.map(categoryOf))].forEach(category => {
+    [...new Set(entries.map(categoryOf))].forEach((category) => {
       const option = document.createElement("option");
       option.value = category;
       categories.appendChild(option);
@@ -149,13 +149,13 @@
     if (client) {
       try {
         const [customResponse, hiddenResponse] = await Promise.all([
-          client.from("custom_library").select("*").order("created_at", { ascending: true }),
-          client.from("hidden_default_archives").select("archive_id")
-        ]);
-        if (customResponse.error) warning = `Could not load shared archives: ${customResponse.error.message}`;
-        else remote = customResponse.data;
-        if (hiddenResponse.error) warning = `${warning} Shared editing requires the database migration.`.trim();
-        else hidden = new Set(hiddenResponse.data.map(item => item.archive_id));
+        client.from("custom_library").select("*").order("created_at", { ascending: true }),
+        client.from("hidden_default_archives").select("archive_id")]
+        );
+        if (customResponse.error) warning = `Could not load shared archives: ${customResponse.error.message}`;else
+        remote = customResponse.data;
+        if (hiddenResponse.error) warning = `${warning} Shared editing requires the database migration.`.trim();else
+        hidden = new Set(hiddenResponse.data.map((item) => item.archive_id));
       } catch (error) {
         console.error("Could not load the shared library", error);
         warning = "Shared library is unavailable. Check your connection and reload.";
@@ -164,23 +164,23 @@
       warning = "Shared library is unavailable. Check your connection and reload.";
     }
     entries = [
-      ...defaults.filter(item => !hidden.has(item.archiveId)).map(item => ({ ...item, source: "default" })),
-      ...remote.map(item => ({ id: item.id, title: item.title, year: item.year,
-        archiveId: item.archive_id, category: item.category, source: "shared" })),
-      ...localEntries()
-    ];
+    ...defaults.filter((item) => !hidden.has(item.archiveId)).map((item) => ({ ...item, source: "default" })),
+    ...remote.map((item) => ({ id: item.id, title: item.title, year: item.year,
+      archiveId: item.archive_id, category: item.category, source: "shared" })),
+    ...localEntries()];
+
     showMessage(message, warning, Boolean(warning));
     render();
   }
 
-  async function updateAuth() {
+  async function updateAuth() {var _sessionData$session;
     if (!client) {
       showMessage(authStatus, "Sign-in is unavailable. Check your connection and reload.", true);
       return;
     }
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError) throw sessionError;
-    const user = sessionData.session?.user;
+    const user = (_sessionData$session = sessionData.session) === null || _sessionData$session === void 0 ? void 0 : _sessionData$session.user;
     editor = false;
     if (user) {
       const { data, error } = await client.from("library_editors").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -191,7 +191,7 @@
     document.getElementById("signOutBtn").hidden = !user;
     document.getElementById("addArchiveBtn").disabled = !editor;
     if (!editor) panel.classList.add("hidden");
-    showMessage(authStatus, user ? (editor ? "Signed in as an authorized editor." : "Signed in, but this account is not authorized to edit the library.") : "Sign in to add or delete shared archives.");
+    showMessage(authStatus, user ? editor ? "Signed in as an authorized editor." : "Signed in, but this account is not authorized to edit the library." : "Sign in to add or delete shared archives.");
     render();
   }
 
@@ -204,14 +204,14 @@
     button.disabled = true;
     try {
       if (item.source === "local") {
-        const remaining = localEntries().filter(entry => entry.id !== item.id);
+        const remaining = localEntries().filter((entry) => entry.id !== item.id);
         localStorage.setItem(CUSTOM_LIBRARY_KEY, JSON.stringify(remaining.map(({ source, ...entry }) => entry)));
-      } else {
-        const result = item.source === "default"
-          ? await client.from("hidden_default_archives").upsert({ archive_id: item.archiveId }).select("archive_id")
-          : await client.from("custom_library").delete().eq("id", item.id).select("id");
+      } else {var _result$data;
+        const result = item.source === "default" ?
+        await client.from("hidden_default_archives").upsert({ archive_id: item.archiveId }).select("archive_id") :
+        await client.from("custom_library").delete().eq("id", item.id).select("id");
         if (result.error) throw result.error;
-        if (!result.data?.length) throw new Error("The database did not confirm the deletion.");
+        if (!((_result$data = result.data) !== null && _result$data !== void 0 && _result$data.length)) throw new Error("The database did not confirm the deletion.");
       }
       await refresh();
     } catch (error) {
@@ -224,9 +224,9 @@
   function showArchiveForm(item = null) {
     editingEntry = item;
     document.getElementById("archiveFormHeading").textContent = item ? "Edit archive" : "Add an archive";
-    document.getElementById("archiveInput").value = item?.archiveId || "";
-    document.getElementById("archiveTitle").value = item?.title || "";
-    document.getElementById("archiveYear").value = item?.year || "";
+    document.getElementById("archiveInput").value = (item === null || item === void 0 ? void 0 : item.archiveId) || "";
+    document.getElementById("archiveTitle").value = (item === null || item === void 0 ? void 0 : item.title) || "";
+    document.getElementById("archiveYear").value = (item === null || item === void 0 ? void 0 : item.year) || "";
     document.getElementById("archiveCategory").value = item ? categoryOf(item) : DEFAULT_CATEGORY;
     showMessage(formMessage, "");
     panel.classList.remove("hidden");
@@ -235,8 +235,8 @@
   }
 
   document.getElementById("addArchiveBtn").addEventListener("click", () => {
-    if (panel.classList.contains("hidden")) showArchiveForm();
-    else panel.classList.add("hidden");
+    if (panel.classList.contains("hidden")) showArchiveForm();else
+    panel.classList.add("hidden");
   });
   document.getElementById("closeArchivePanel").addEventListener("click", () => {
     editingEntry = null;
@@ -244,7 +244,7 @@
   });
   search.addEventListener("input", render);
 
-  document.getElementById("saveArchiveBtn").addEventListener("click", async event => {
+  document.getElementById("saveArchiveBtn").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     const wasEditing = Boolean(editingEntry);
     const archiveId = normalizeArchiveId(document.getElementById("archiveInput").value);
@@ -266,50 +266,50 @@
         const response = await fetch(`https://archive.org/metadata/${encodeURIComponent(archiveId)}`);
         if (!response.ok) throw new Error("Could not find that archive on Archive.org.");
         const data = await response.json();
-        if (!(data.files || []).some(file => typeof file.name === "string" && file.name.toLowerCase().endsWith(".mp3"))) {
+        if (!(data.files || []).some((file) => typeof file.name === "string" && file.name.toLowerCase().endsWith(".mp3"))) {
           throw new Error("This archive does not contain MP3 files.");
         }
       }
       const archive = { archive_id: archiveId, title, year, category };
-      if (editingEntry?.source === "local") {
+      if ((editingEntry === null || editingEntry === void 0 ? void 0 : editingEntry.source) === "local") {
         const local = localEntries().map(({ source, ...entry }) => entry);
-        const index = local.findIndex(entry => editingEntry.id
-          ? entry.id === editingEntry.id
-          : entry.archiveId === editingEntry.archiveId);
+        const index = local.findIndex((entry) => editingEntry.id ?
+        entry.id === editingEntry.id :
+        entry.archiveId === editingEntry.archiveId);
         if (index < 0) throw new Error("The local archive no longer exists.");
         local[index] = { ...local[index], archiveId, title, year, category };
         localStorage.setItem(CUSTOM_LIBRARY_KEY, JSON.stringify(local));
-      } else if (editingEntry?.source === "shared") {
+      } else if ((editingEntry === null || editingEntry === void 0 ? void 0 : editingEntry.source) === "shared") {var _result$data2;
         const result = await client.from("custom_library").update(archive).eq("id", editingEntry.id).select("id");
         if (result.error) throw result.error;
-        if (!result.data?.length) throw new Error("The database did not confirm the update.");
-      } else if (editingEntry?.source === "default") {
+        if (!((_result$data2 = result.data) !== null && _result$data2 !== void 0 && _result$data2.length)) throw new Error("The database did not confirm the update.");
+      } else if ((editingEntry === null || editingEntry === void 0 ? void 0 : editingEntry.source) === "default") {var _inserted$data, _hidden$data;
         const id = `${archiveId}-${crypto.randomUUID()}`;
         const inserted = await client.from("custom_library").insert({ id, ...archive }).select("id");
         if (inserted.error) throw inserted.error;
-        if (!inserted.data?.length) throw new Error("The database did not confirm the updated archive.");
-        const hidden = await client.from("hidden_default_archives")
-          .upsert({ archive_id: editingEntry.archiveId }).select("archive_id");
-        if (hidden.error || !hidden.data?.length) {
+        if (!((_inserted$data = inserted.data) !== null && _inserted$data !== void 0 && _inserted$data.length)) throw new Error("The database did not confirm the updated archive.");
+        const hidden = await client.from("hidden_default_archives").
+        upsert({ archive_id: editingEntry.archiveId }).select("archive_id");
+        if (hidden.error || !((_hidden$data = hidden.data) !== null && _hidden$data !== void 0 && _hidden$data.length)) {var _rollback$data;
           const rollback = await client.from("custom_library").delete().eq("id", id).select("id");
-          if (rollback.error || !rollback.data?.length) {
-            const reason = rollback.error?.message || "the database did not confirm the rollback";
+          if (rollback.error || !((_rollback$data = rollback.data) !== null && _rollback$data !== void 0 && _rollback$data.length)) {var _rollback$error;
+            const reason = ((_rollback$error = rollback.error) === null || _rollback$error === void 0 ? void 0 : _rollback$error.message) || "the database did not confirm the rollback";
             throw new Error(`Could not replace the default archive, and the new entry could not be rolled back: ${reason}`);
           }
           if (hidden.error) throw hidden.error;
           throw new Error("The database did not confirm the original archive was replaced.");
         }
-      } else {
+      } else {var _result$data3;
         const result = await client.from("custom_library").insert({
           id: `${archiveId}-${crypto.randomUUID()}`, ...archive
         }).select("id");
         if (result.error) throw result.error;
-        if (!result.data?.length) throw new Error("The database did not confirm the new archive.");
+        if (!((_result$data3 = result.data) !== null && _result$data3 !== void 0 && _result$data3.length)) throw new Error("The database did not confirm the new archive.");
       }
       openCategories.add(category.toLocaleLowerCase());
       await refresh();
       editingEntry = null;
-      ["archiveInput", "archiveTitle", "archiveYear"].forEach(id => { document.getElementById(id).value = ""; });
+      ["archiveInput", "archiveTitle", "archiveYear"].forEach((id) => {document.getElementById(id).value = "";});
       panel.classList.add("hidden");
       showMessage(formMessage, "");
       showMessage(message, wasEditing ? "Archive updated." : "Archive added to the shared library.");
@@ -321,7 +321,7 @@
     }
   });
 
-  signInForm.addEventListener("submit", async event => {
+  signInForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = signInForm.querySelector("button");
     button.disabled = true;
@@ -349,8 +349,8 @@
     }
     await updateAuth();
   });
-  window.addEventListener("storage", event => {
-    if (event.key === CUSTOM_LIBRARY_KEY) refresh().catch(error => showMessage(message, error.message, true));
+  window.addEventListener("storage", (event) => {
+    if (event.key === CUSTOM_LIBRARY_KEY) refresh().catch((error) => showMessage(message, error.message, true));
   });
 
   async function initialize() {
@@ -360,7 +360,7 @@
       console.error("Could not check editor permissions", error);
       showMessage(authStatus, `Could not check editor permissions: ${error.message}`, true);
     }
-    try { await refresh(); }
+    try {await refresh();}
     catch (error) {
       console.error("Could not load library", error);
       showMessage(message, error.message, true);

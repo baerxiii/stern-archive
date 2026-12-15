@@ -7,7 +7,7 @@ const details = document.getElementById("episodeDetails");
 const corbettFeed = "https://www.corbettreport.com/newrss.xml";
 const corbettProxy = "https://uzbbwvihkfzdbnowhglc.supabase.co/functions/v1/Corbett-feed";
 
-async function loadPodcast() {
+async function loadPodcast() {var _xml$querySelector;
   await window.HistorySync.ready;
   if (!rssUrl) throw new Error("Missing podcast feed URL.");
   let response;
@@ -31,17 +31,17 @@ async function loadPodcast() {
   if (!response.ok) throw new Error(`Could not load podcast feed (${response.status}).`);
   const xml = new DOMParser().parseFromString(await response.text(), "text/xml");
   if (xml.querySelector("parsererror")) throw new Error("The podcast feed is invalid.");
-  const podcastTitle = xml.querySelector("channel > title")?.textContent || "Podcast";
+  const podcastTitle = ((_xml$querySelector = xml.querySelector("channel > title")) === null || _xml$querySelector === void 0 ? void 0 : _xml$querySelector.textContent) || "Podcast";
   document.getElementById("podcastTitle").textContent = podcastTitle;
-  const items = [...xml.querySelectorAll("item")].filter(item => item.querySelector("enclosure")?.getAttribute("url"));
+  const items = [...xml.querySelectorAll("item")].filter((item) => {var _item$querySelector;return (_item$querySelector = item.querySelector("enclosure")) === null || _item$querySelector === void 0 ? void 0 : _item$querySelector.getAttribute("url");});
   document.getElementById("episodeCount").textContent = `${items.length} episodes available`;
   let selected = false;
 
-  items.forEach(item => {
-    const title = item.querySelector("title")?.textContent || "Untitled episode";
+  items.forEach((item) => {var _item$querySelector2, _item$querySelector3, _item$querySelector4;
+    const title = ((_item$querySelector2 = item.querySelector("title")) === null || _item$querySelector2 === void 0 ? void 0 : _item$querySelector2.textContent) || "Untitled episode";
     const audioUrl = item.querySelector("enclosure").getAttribute("url");
-    const date = item.querySelector("pubDate")?.textContent || "";
-    const description = (item.querySelector("description")?.textContent || "").replace(/<[^>]*>/g, "").trim();
+    const date = ((_item$querySelector3 = item.querySelector("pubDate")) === null || _item$querySelector3 === void 0 ? void 0 : _item$querySelector3.textContent) || "";
+    const description = (((_item$querySelector4 = item.querySelector("description")) === null || _item$querySelector4 === void 0 ? void 0 : _item$querySelector4.textContent) || "").replace(/<[^>]*>/g, "").trim();
     const button = document.createElement("button");
     button.type = "button";
     button.className = "episode-button";
@@ -54,7 +54,7 @@ async function loadPodcast() {
     button.append(heading, summary);
 
     function select(autoplay) {
-      episodes.querySelectorAll(".playing").forEach(element => element.classList.remove("playing"));
+      episodes.querySelectorAll(".playing").forEach((element) => element.classList.remove("playing"));
       button.classList.add("playing");
       document.getElementById("podcastNowPlaying").textContent = title;
       details.replaceChildren();
@@ -81,7 +81,7 @@ async function loadPodcast() {
   }
 }
 
-loadPodcast().catch(error => {
+loadPodcast().catch((error) => {
   console.error(error);
   document.getElementById("podcastTitle").textContent = "Failed to load podcast feed";
   details.textContent = error.message;
