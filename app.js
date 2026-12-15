@@ -23,7 +23,13 @@
   }
 
   function localEntries() {
-    const data = JSON.parse(localStorage.getItem(CUSTOM_LIBRARY_KEY) || "[]");
+    let data;
+    try {
+      data = JSON.parse(localStorage.getItem(CUSTOM_LIBRARY_KEY) || "[]");
+    } catch (error) {
+      if (error instanceof SyntaxError) throw error;
+      return [];
+    }
     if (!Array.isArray(data)) throw new Error("Invalid local library data.");
     return data.map((item) => ({ ...item, category: item.category || DEFAULT_CATEGORY, source: "local" }));
   }

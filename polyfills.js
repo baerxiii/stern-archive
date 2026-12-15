@@ -31,4 +31,29 @@
       return this[i];
     };
   }
+
+  // Safari throws SecurityError ("The operation is insecure") when storage is
+  // blocked (Block All Cookies, private mode); fall back to in-memory storage.
+  var storageWorks = true;
+  try {
+    var probe = window.localStorage;
+    probe.setItem("__probe", "1");
+    probe.removeItem("__probe");
+  } catch (e) {
+    storageWorks = false;
+  }
+  if (!storageWorks) {
+    var data = {};
+    var memoryStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function (k, v) { data[k] = String(v); },
+      removeItem: function (k) { delete data[k]; },
+      clear: function () { data = {}; },
+      key: function (i) { return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(memoryStorage, "length", { get: function () { return Object.keys(data).length; } });
+    try {
+      Object.defineProperty(window, "localStorage", { value: memoryStorage, configurable: true });
+    } catch (e) {}
+  }
 })();
