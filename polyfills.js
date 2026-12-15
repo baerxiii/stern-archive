@@ -1,5 +1,7 @@
 // Minimal polyfills for older Safari (e.g. iOS 12).
 (function () {
+  // Archive.org's embedded player needs a newer browser (it shows a crossed-out play button).
+  window.LEGACY_BROWSER = !Element.prototype.replaceChildren;
   if (!Element.prototype.replaceChildren) {
     Element.prototype.replaceChildren = function () {
       while (this.firstChild) this.removeChild(this.firstChild);

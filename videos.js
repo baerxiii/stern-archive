@@ -197,8 +197,9 @@
     el("videoFiles").replaceChildren();
     el("videoBrowser").hidden = false;
     el("videoArchiveHeading").textContent = archive.title;
-    el("videoEmbedContainer").hidden = false;
-    el("videoEmbed").src = `https://archive.org/embed/${encodeURIComponent(archive.archive_id)}`;
+    el("videoEmbedContainer").hidden = Boolean(window.LEGACY_BROWSER);
+    if (window.LEGACY_BROWSER) el("videoEmbed").removeAttribute("src");
+    else el("videoEmbed").src = `https://archive.org/embed/${encodeURIComponent(archive.archive_id)}`;
     el("videoSource").href = `https://archive.org/details/${encodeURIComponent(archive.archive_id)}`;
     message(el("videoStatus"), "Loading videos from Internet Archive…");
     el("videoArchiveHeading").focus({ preventScroll: true });
