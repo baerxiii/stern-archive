@@ -32,6 +32,14 @@
     };
   }
 
+  if (!Object.fromEntries) {
+    Object.fromEntries = function (entries) {
+      var result = {};
+      for (var pair of entries) result[pair[0]] = pair[1];
+      return result;
+    };
+  }
+
   // Safari throws SecurityError ("The operation is insecure") when storage is
   // blocked (Block All Cookies, private mode); fall back to in-memory storage.
   var storageWorks = true;
