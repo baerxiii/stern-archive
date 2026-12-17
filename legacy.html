@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stern Archive - Legacy</title>
+  <link rel="stylesheet" href="legacy.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Stern Archive</h1>
+      <p>Classic episodes from the archive</p>
+      <a href="legacy.html">Browse archive</a>
+    </header>
+    <main>
+      <p id="notice" class="notice">Legacy mode is active. Archive browsing and basic audio playback are available. Podcasts, video, listening history, and editor tools need a newer browser.</p>
+      <section id="catalog">
+        <h2>Browse the archive</h2>
+        <label for="archiveSearch">Search by title or year</label>
+        <input id="archiveSearch" type="text">
+        <p id="catalogStatus">Loading archive list...</p>
+        <ul id="archiveList"></ul>
+      </section>
+      <section id="player" class="hidden">
+        <h2 id="archiveTitle">Archive</h2>
+        <p><a id="archiveLink" href="#">Open this item on Internet Archive</a></p>
+        <audio id="audioPlayer" controls="controls" preload="none"></audio>
+        <p id="nowPlaying">Choose an episode below to play.</p>
+        <ul id="episodeList"></ul>
+      </section>
+    </main>
+    <footer>For the full Stern Archive experience, open this site in a newer browser.</footer>
+  </div>
+  <script>
+    window.STERN_ARCHIVE_CONFIG = {
+      supabaseUrl: "https://uzbbwvihkfzdbnowhglc.supabase.co",
+      supabaseAnonKey: "sb_publishable_a6YEwdDOpkZ6BI8pHXVPnQ_WlFMlHmf"
+    };
+  </script>
+  <script src="legacy.js"></script>
+</body>
+</html>
