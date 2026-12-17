@@ -1,5 +1,10 @@
 # stern-archive
 
+Older browsers that cannot run the main app are sent to `legacy.html`, which
+provides a simplified archive catalog and basic MP3 playback. Podcast, video,
+history-sync, and editor features require a newer browser. Legacy playback
+depends on Internet Archive being reachable and on the device supporting MP3.
+
 Listening history saves each archive episode, podcast episode, and audiobook chapter
 in the browser's local storage. Open History to resume an item or play a finished
 item again. Audio players include seeking, 30-second skips, playback speed, and
