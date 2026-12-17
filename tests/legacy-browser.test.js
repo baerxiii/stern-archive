@@ -50,6 +50,53 @@ test("does not redirect supported browsers", () => {
   assert.equal(redirected, false);
 });
 
+test("does not redirect Safari 12 when optional chaining and nullish coalescing are unavailable", () => {
+  let redirected = false;
+  const context = {
+    Function: function (source) {
+      if (source.includes("?.") || source.includes("??")) throw new SyntaxError("Unsupported syntax");
+      return Function(source);
+    },
+    window: {
+      location: {
+        pathname: "/videos.html",
+        search: "",
+        hash: "",
+        replace() { redirected = true; }
+      },
+      fetch() {},
+      Promise,
+      URLSearchParams
+    }
+  };
+
+  vm.runInNewContext(compatibility, context);
+
+  assert.equal(redirected, false);
+});
+
+test("redirects browsers without the syntax required by the app", () => {
+  let destination = "";
+  const context = {
+    Function: function () { throw new SyntaxError("Unsupported syntax"); },
+    window: {
+      location: {
+        pathname: "/videos.html",
+        search: "",
+        hash: "",
+        replace(url) { destination = url; }
+      },
+      fetch() {},
+      Promise,
+      URLSearchParams
+    }
+  };
+
+  vm.runInNewContext(compatibility, context);
+
+  assert.equal(destination, "legacy.html");
+});
+
 test("legacy catalog includes public shared archives and omits hidden defaults", () => {
   class Element {
     constructor() {

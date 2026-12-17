@@ -10,7 +10,7 @@ test("back-to-top link is outside the hidden panels and targets the page top", (
   assert.match(fs.readFileSync("modern.css", "utf8"), /\.back-to-top\s*\{[^}]*position:\s*fixed/);
 });
 
-function setup({ authorized = true, databaseError = false, migrationMissing = false, initialArchives, fetchImpl } = {}) {
+function setup({ authorized = true, databaseError = false, migrationMissing = false, initialArchives, fetchImpl, legacyBrowser = false } = {}) {
   class Element extends EventTarget {
     constructor() {
       super();
@@ -85,7 +85,7 @@ function setup({ authorized = true, databaseError = false, migrationMissing = fa
     { name: "1999 Other & show.mp4", source: "original" },
     { name: "notes.txt" }
   ] };
-  const window = { STERN_ARCHIVE_CONFIG: { supabaseUrl: "https://example.test", supabaseAnonKey: "key" }, supabase: { createClient: () => client } };
+  const window = { LEGACY_BROWSER: legacyBrowser, STERN_ARCHIVE_CONFIG: { supabaseUrl: "https://example.test", supabaseAnonKey: "key" }, supabase: { createClient: () => client } };
   const context = { document, window, URL, console: { error() {} }, confirm: () => true,
     fetch: fetchImpl || (async () => ({ ok: true, json: async () => metadata })) };
   document.getElementById("addVideoPanel").hidden = true;
@@ -142,6 +142,19 @@ test("browses deduplicated MP4s, filters, and selects encoded video URLs", async
   assert.equal(get("videoPlayer").src, "https://archive.org/download/1998.03.11-blockbuster-awards-e/1999%20Other%20%26%20show.mp4");
   assert.equal(get("videoEmbedContainer").hidden, true);
   assert.equal(get("videoPlayerContainer").hidden, false);
+});
+
+test("older Safari browsers use the native player instead of the embed", async () => {
+  const { document } = setup({ legacyBrowser: true });
+  await tick();
+  const get = id => document.getElementById(id);
+  click(cards(document)[0].children[1].children[0]);
+  await tick();
+  assert.equal(get("videoEmbedContainer").hidden, true);
+  assert.equal(get("videoEmbed").src, "");
+  click(get("videoFiles").children[0]);
+  assert.equal(get("videoPlayerContainer").hidden, false);
+  assert.match(get("videoPlayer").src, /^https:\/\/archive\.org\/download\//);
 });
 
 test("authorized editors add and remove a shared item and reject duplicates and non-archive URLs", async () => {

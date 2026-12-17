@@ -3,7 +3,7 @@
   var isLegacyPage = /(?:^|\/)legacy\.html$/.test(window.location.pathname);
 
   try {
-    new Function("return async function () { return ({ ...{} }).missing?.value ?? null; };");
+    new Function("return async function () { return { ...{} }; };");
     supportsApp = typeof window.fetch === "function" &&
       typeof window.Promise === "function" &&
       typeof window.URLSearchParams === "function";
